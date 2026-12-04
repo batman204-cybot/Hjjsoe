@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="CADe_SIMU">
+    <meta name="theme-color" content="#0f172a">
+    <title>CADe_SIMU Mobile - Offline PWA Mô phỏng Điện Công Nghiệp</title>
+    <!-- Dynamic App Icons & Web App Manifest sẽ được tự động tiêm vào đây lúc khởi chạy -->
+    <link id="apple-touch-icon-link" rel="apple-touch-icon" sizes="180x180" href="">
+    <link id="favicon-link" rel="icon" type="image/png" href="">
+    <link id="manifest-link" rel="manifest" href="">
+    <style>
+        /* ================= RESET & DESIGN TOKENS (100% SELF-CONTAINED OFFLINE CSS) ================= */
+        :root {
+            --bg-dark: #0f172a;
+            --bg-panel: #1e293b;
+            --bg-card: #334155;
+            --border-dark: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent-sky: #0284c7;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --accent-amber: #f59e0b;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: var(--font-sans);
+            background-color: var(--bg-panel);
+            color: var(--text-main);
+            touch-action: none;
+        }
+
+        .font-mono-tech {
+            font-family: var(--font-mono);
+        }
+
+        /* Layout Utility Classes (Thay thế hoàn toàn Tailwind CDN để chạy 100% Offline) */
+        .app-shell {
+            display: flex;
+            flex-direction: column;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh;
+            overflow: hidden;
+            padding-top: env(safe-area-inset-top, 0px);
+            background-color: var(--bg-dark);
+        }
+
+        .top-header {
+            background-color: var(--bg-dark);
+            border-bottom: 1px solid var(--border-dark);
+            padding: 6px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            z-index: 30;
+            flex-shrink: 0;
+        }
+
+        .brand-group {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #1d4ed8, #0f172a);
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+        }
+
+        .brand-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .title-wrap {
+            min-width: 0;
+        }
+
+        .title-row {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .project-title {
+            font-weight: 700;
+            font-size: 13px;
+            color: #ffffff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 120px;
+        }
+
+        @media (min-width: 420px) {
+            .project-title { max-width: 190px; font-size: 14px; }
+        }
+
+        .badge {
+            padding: 1px 5px;
+            font-size: 9.5px;
+            font-weight: 700;
+            border-radius: 4px;
+            flex-shrink: 0;
+            letter-spacing: 0.03em;
+        }
+
+        .badge-edit {
+            background: rgba(245, 158, 11, 0.18);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.4);
+        }
+
+        .badge-run {
+            background: rgba(16, 185, 129, 0.2);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.45);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            overflow-x: auto;
+            flex-shrink: 0;
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .icon-btn {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-dark);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.15s, transform 0.1s;
+        }
+
+        .icon-btn:active:not(:disabled) {
+            transform: scale(0.95);
+            background-color: #334155;
+        }
+
+        .icon-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .icon-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .pill-btn {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-dark);
+            color: #fcd34d;
+            border-radius: 8px;
+            padding: 6px 9px;
+            font-size: 11.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .pill-btn:active {
+            background-color: #334155;
+        }
+
+        .pwa-pill {
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.35);
+            background: rgba(2, 132, 199, 0.14);
+        }
+
+        .sim-toggle-btn {
+            margin-left: 2px;
+            padding: 6px 11px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 700;
+            font-size: 12px;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+            transition: background-color 0.15s, transform 0.1s;
+        }
+
+        .sim-toggle-btn:active { transform: scale(0.96); }
+        .sim-btn-play { background-color: #059669; }
+        .sim-btn-stop { background-color: #e11d48; }
+
+        /* Status Strip */
+        .status-strip {
+            background-color: var(--bg-panel);
+            color: #e2e8f0;
+            padding: 5px 10px;
+            font-size: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border-dark);
+            flex-shrink: 0;
+            z-index: 20;
+            gap: 8px;
+        }
+
+        .status-msg {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+        }
+
+        .status-right {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .offline-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            font-weight: 600;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.15);
+            color: #6ee7b7;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .offline-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background-color: #10b981;
+        }
+
+        .speed-box {
+            display: none;
+            align-items: center;
+            gap: 3px;
+            background-color: var(--bg-dark);
+            padding: 2px 5px;
+            border-radius: 6px;
+            border: 1px solid var(--border-dark);
+        }
+
+        .speed-box.visible { display: flex; }
+
+        .spd-btn {
+            border: none;
+            border-radius: 4px;
+            padding: 1px 6px;
+            font-family: var(--font-mono);
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            background: transparent;
+            color: #cbd5e1;
+        }
+
+        .spd-btn.active {
+            background-color: #059669;
+            color: #ffffff;
+        }
+
+        /* Canvas Viewport */
+        .canvas-viewport {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #cbd5e1;
+            cursor: grab;
+        }
+
+        .canvas-viewport:active { cursor: grabbing; }
+
+        .canvas-transform-layer {
+            transform-origin: 0 0;
+            will-change: transform;
+        }
+
+        .cad-canvas-bg {
+            background-color: #ffffff;
+            background-image: 
+                linear-gradient(to right, #f1f5f9 1px, transparent 1px),
+                linear-gradient(to bottom, #f1f5f9 1px, transparent 1px),
+                radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+            background-size: 20px 20px, 20px 20px, 20px 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            border: 2px solid #0f172a;
+            display: block;
+        }
+
+        /* Floating Zoom & Sim Controls */
+        .zoom-stack {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            z-index: 10;
+        }
+
+        .zoom-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.92);
+            color: #ffffff;
+            border: 1px solid #334155;
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            cursor: pointer;
+        }
+
+        .zoom-btn:active { transform: scale(0.94); }
+
+        .sim-floating-bar {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            background: rgba(15, 23, 42, 0.95);
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid #334155;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+            z-index: 10;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .sim-floating-bar.visible { display: flex; }
+
+        @media (min-width: 640px) {
+            .sim-floating-bar { left: auto; right: 12px; }
+        }
+
+        /* Bottom Dock */
+        .bottom-dock {
+            background-color: var(--bg-dark);
+            border-top: 1px solid var(--border-dark);
+            color: #ffffff;
+            z-index: 30;
+            flex-shrink: 0;
+            padding-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        .bottom-dock.hidden { display: none; }
+
+        .dock-tabs {
+            display: flex;
+            border-bottom: 1px solid #1e293b;
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+
+        .dock-tab {
+            flex: 1;
+            padding: 8px 4px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .dock-tab.active {
+            border-bottom-color: #38bdf8;
+            color: #7dd3fc;
+            background-color: rgba(30, 41, 59, 0.65);
+        }
+
+        .dock-items {
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            overflow-x: auto;
+        }
+
+        .tool-chip {
+            padding: 8px 13px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background-color: #1e293b;
+            color: #e2e8f0;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .tool-chip.active {
+            background-color: #0284c7;
+            border-color: #38bdf8;
+            color: #ffffff;
+        }
+
+        .comp-chip {
+            padding: 7px 10px;
+            border-radius: 10px;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 78px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        .comp-chip:active { background-color: #334155; }
+
+        .comp-chip-tag {
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 12px;
+            color: #7dd3fc;
+        }
+
+        .comp-chip-name {
+            font-size: 10px;
+            color: #cbd5e1;
+            margin-top: 2px;
+            white-space: nowrap;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.68);
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-backdrop.open { display: flex; }
+
+        .modal-card {
+            background-color: var(--bg-dark);
+            border: 1px solid #334155;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            max-height: 88vh;
+            overflow-y: auto;
+            padding: 16px;
+            color: #ffffff;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1e293b;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            font-size: 14px;
+            color: #38bdf8;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 22px;
+            line-height: 1;
+            cursor: pointer;
+            padding: 0 4px;
+        }
+
+        .form-label {
+            display: block;
+            color: #94a3b8;
+            font-size: 11.5px;
+            margin-bottom: 5px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 10px;
+            background-color: #1e293b;
+            border: 1px solid #475569;
+            color: #ffffff;
+            font-family: var(--font-mono);
+            font-weight: 700;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .form-input:focus { border-color: #38bdf8; }
+
+        .btn-primary {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background-color: #0284c7;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12.5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-success {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background-color: #059669;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 12.5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .btn-secondary {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: 1px solid #334155;
+            background-color: #1e293b;
+            color: #e2e8f0;
+            font-weight: 600;
+            font-size: 12.5px;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .preset-card {
+            width: 100%;
+            text-align: left;
+            padding: 12px;
+            border-radius: 12px;
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            color: #ffffff;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .preset-card:active { background-color: #334155; }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .color-opt {
+            padding: 9px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .color-opt.selected { border-color: #ffffff; }
+
+        /* Hiệu ứng dây dẫn khi mô phỏng */
+        .wire-dead {
+            stroke: #334155;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+        .wire-hot {
+            stroke: #dc2626;
+            stroke-width: 3;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+            filter: drop-shadow(0 0 2px rgba(220, 38, 38, 0.5));
+        }
+        .wire-neutral {
+            stroke: #1d4ed8;
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+        .wire-selected {
+            stroke: #0284c7 !important;
+            stroke-width: 3.5 !important;
+            stroke-dasharray: 5, 3;
+        }
+
+        @keyframes spinRotor {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        @keyframes spinRotorRev {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+        .motor-cw { animation: spinRotor 1s linear infinite; }
+        .motor-ccw { animation: spinRotorRev 1s linear infinite; }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+    <div class="app-shell">
+        <!-- ================= 1. HEADER THANH CÔNG CỤ TRÊN CÙNG ================= -->
+        <header class="top-header">
+            <div class="brand-group">
+                <div class="brand-logo" title="CADe_SIMU Mobile">
+                    <img id="header-app-icon" alt="CS">
+                </div>
+                <div class="title-wrap">
+                    <div class="title-row">
+                        <span id="project-title" class="project-title">Mạch Tuần Tự 3 Đèn</span>
+                        <span id="mode-badge" class="badge badge-edit">EDIT</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="toolbar-actions no-scrollbar">
+                <!-- Undo / Redo -->
+                <button onclick="undo()" id="btn-undo" class="icon-btn" title="Hoàn tác (Undo)">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3"/></svg>
+                </button>
+                <button onclick="redo()" id="btn-redo" class="icon-btn" title="Làm lại (Redo)">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 15l6-6m0 0l-6-6m6 6H9a6 6 0 000 12h3"/></svg>
+                </button>
+
+                <!-- Sửa thông số linh kiện -->
+                <button onclick="openEditModal()" id="btn-edit-comp" class="icon-btn" style="color:#7dd3fc;" title="Sửa thông số linh kiện">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+
+                <!-- Xóa đối tượng -->
+                <button onclick="deleteSelected()" id="btn-delete" class="icon-btn" style="color:#fb7185;" title="Xóa linh kiện/dây">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+
+                <!-- Mẫu mạch có sẵn -->
+                <button onclick="toggleModal('modal-presets', true)" class="pill-btn" title="Mẫu mạch có sẵn">
+                    Mẫu
+                </button>
+
+                <!-- Lưu / Mở dự án -->
+                <button onclick="toggleModal('modal-storage', true)" class="icon-btn" title="Lưu / Mở dự án">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+                </button>
+
+                <!-- Cài đặt App / Icon & Offline PWA -->
+                <button onclick="toggleModal('modal-pwa', true)" class="pill-btn pwa-pill" title="Cài ra màn hình chính & Offline">
+                    📲 App
+                </button>
+
+                <!-- Nút PLAY / STOP Mô phỏng -->
+                <button id="btn-sim-toggle" onclick="toggleSimulation()" class="sim-toggle-btn sim-btn-play">
+                    <svg id="icon-play" width="13" height="13" fill="currentColor" viewBox="0 0 16 16"><polygon points="3,2 14,8 3,14"/></svg>
+                    <svg id="icon-stop" width="13" height="13" fill="currentColor" class="hidden" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10"/></svg>
+                    <span id="label-sim-btn">Chạy</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- ================= 2. THANH TRẠNG THÁI & TRẠNG THÁI OFFLINE ================= -->
+        <div class="status-strip">
+            <div id="status-text" class="status-msg">
+                Chạm linh kiện bên dưới để đặt, hoặc bấm <b>Chạy (▶)</b> để mô phỏng.
+            </div>
+            <div class="status-right">
+                <div id="speed-controls" class="speed-box">
+                    <span style="font-size:10px;color:#94a3b8;">Tốc độ:</span>
+                    <button onclick="setSimSpeed(1)" id="spd-1" class="spd-btn active">1x</button>
+                    <button onclick="setSimSpeed(5)" id="spd-5" class="spd-btn">5x</button>
+                </div>
+                <span id="offline-badge" class="offline-indicator" title="Sẵn sàng chạy không cần Internet">
+                    <span class="offline-dot"></span>
+                    <span id="offline-label">Offline Ready</span>
+                </span>
+            </div>
+        </div>
+
+        <!-- ================= 3. KHUNG BẢN VẼ LƯỚI KỸ THUẬT (GRID CANVAS) ================= -->
+        <main id="canvas-viewport" class="canvas-viewport">
+            <div id="canvas-transform-layer" class="canvas-transform-layer" style="transform: translate(0px, 0px) scale(1);">
+                <svg id="cad-svg" width="960" height="720" viewBox="0 0 960 720" class="cad-canvas-bg">
+                    <defs>
+                        <filter id="glow-green" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="5" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glow-yellow" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="5" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                        <filter id="glow-red" x="-50%" y="-50%" width="200%" height="200%">
+                            <feGaussianBlur stdDeviation="5" result="blur"/>
+                            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+                        </filter>
+                    </defs>
+
+                    <!-- Khung tọa độ chuẩn IEC (Cột 1-8, Hàng A-F) -->
+                    <g id="iec-frame" pointer-events="none">
+                        <rect x="2" y="2" width="956" height="716" fill="none" stroke="#0f172a" stroke-width="2"/>
+                        <rect x="24" y="22" width="912" height="676" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                        <g font-family="ui-monospace, monospace" font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">
+                            <line x1="138" y1="2" x2="138" y2="22" stroke="#0f172a"/><line x1="138" y1="698" x2="138" y2="718" stroke="#0f172a"/><text x="81" y="16">1</text><text x="81" y="712">1</text>
+                            <line x1="252" y1="2" x2="252" y2="22" stroke="#0f172a"/><line x1="252" y1="698" x2="252" y2="718" stroke="#0f172a"/><text x="195" y="16">2</text><text x="195" y="712">2</text>
+                            <line x1="366" y1="2" x2="366" y2="22" stroke="#0f172a"/><line x1="366" y1="698" x2="366" y2="718" stroke="#0f172a"/><text x="309" y="16">3</text><text x="309" y="712">3</text>
+                            <line x1="480" y1="2" x2="480" y2="22" stroke="#0f172a"/><line x1="480" y1="698" x2="480" y2="718" stroke="#0f172a"/><text x="423" y="16">4</text><text x="423" y="712">4</text>
+                            <line x1="594" y1="2" x2="594" y2="22" stroke="#0f172a"/><line x1="594" y1="698" x2="594" y2="718" stroke="#0f172a"/><text x="537" y="16">5</text><text x="537" y="712">5</text>
+                            <line x1="708" y1="2" x2="708" y2="22" stroke="#0f172a"/><line x1="708" y1="698" x2="708" y2="718" stroke="#0f172a"/><text x="651" y="16">6</text><text x="651" y="712">6</text>
+                            <line x1="822" y1="2" x2="822" y2="22" stroke="#0f172a"/><line x1="822" y1="698" x2="822" y2="718" stroke="#0f172a"/><text x="765" y="16">7</text><text x="765" y="712">7</text>
+                            <text x="879" y="16">8</text><text x="879" y="712">8</text>
+                        </g>
+                        <g font-family="ui-monospace, monospace" font-size="11" font-weight="bold" fill="#0f172a" text-anchor="middle">
+                            <line x1="2" y1="134" x2="24" y2="134" stroke="#0f172a"/><line x1="936" y1="134" x2="958" y2="134" stroke="#0f172a"/><text x="13" y="82">A</text><text x="947" y="82">A</text>
+                            <line x1="2" y1="247" x2="24" y2="247" stroke="#0f172a"/><line x1="936" y1="247" x2="958" y2="247" stroke="#0f172a"/><text x="13" y="195">B</text><text x="947" y="195">B</text>
+                            <line x1="2" y1="360" x2="24" y2="360" stroke="#0f172a"/><line x1="936" y1="360" x2="958" y2="360" stroke="#0f172a"/><text x="13" y="308">C</text><text x="947" y="308">C</text>
+                            <line x1="2" y1="473" x2="24" y2="473" stroke="#0f172a"/><line x1="936" y1="473" x2="958" y2="473" stroke="#0f172a"/><text x="13" y="421">D</text><text x="947" y="421">D</text>
+                            <line x1="2" y1="586" x2="24" y2="586" stroke="#0f172a"/><line x1="936" y1="586" x2="958" y2="586" stroke="#0f172a"/><text x="13" y="534">E</text><text x="947" y="534">E</text>
+                            <text x="13" y="646">F</text><text x="947" y="646">F</text>
+                        </g>
+                    </g>
+
+                    <!-- Lớp dây dẫn (Wires) -->
+                    <g id="wires-layer"></g>
+
+                    <!-- Lớp điểm nối ngã ba chữ T (Junction Dots) -->
+                    <g id="junctions-layer" pointer-events="none"></g>
+
+                    <!-- Lớp linh kiện (Components) -->
+                    <g id="components-layer"></g>
+
+                    <!-- Lớp chân kết nối (Pins) -->
+                    <g id="pins-layer"></g>
+                </svg>
+            </div>
+
+            <!-- Cụm nút Zoom & Căn giữa bản vẽ -->
+            <div class="zoom-stack">
+                <button onclick="zoomCanvas(0.15)" class="zoom-btn" title="Phóng to">+</button>
+                <button onclick="zoomCanvas(-0.15)" class="zoom-btn" title="Thu nhỏ">−</button>
+                <button onclick="resetView()" class="zoom-btn" style="color:#7dd3fc;" title="Vừa màn hình">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                </button>
+            </div>
+
+            <!-- Thanh chọn chế độ nhấn nút khi mô phỏng -->
+            <div id="sim-floating-bar" class="sim-floating-bar">
+                <span style="color:#cbd5e1;">Chế độ chạm nút nhấn:</span>
+                <button id="btn-latch-mode" onclick="togglePushLatchMode()" class="btn-primary" style="padding:5px 10px;font-size:11px;">
+                    Nhấn nhả tự động (Xung 0.4s)
+                </button>
+            </div>
+        </main>
+
+        <!-- ================= 4. THANH THƯ VIỆN LINH KIỆN DƯỚI CÙNG ================= -->
+        <footer id="bottom-dock" class="bottom-dock">
+            <div class="dock-tabs">
+                <button onclick="switchTab('tools')" id="tab-tools" class="dock-tab active">Dây & Công cụ</button>
+                <button onclick="switchTab('power')" id="tab-power" class="dock-tab">Nguồn & Bảo vệ</button>
+                <button onclick="switchTab('contacts')" id="tab-contacts" class="dock-tab">Nút & Tiếp điểm</button>
+                <button onclick="switchTab('loads')" id="tab-loads" class="dock-tab">Cuộn & Tải</button>
+            </div>
+            <div id="dock-items" class="dock-items no-scrollbar"></div>
+        </footer>
+    </div>
+
+    <!-- ================= 5. CÁC HỘP THOẠI MODAL ================= -->
+    <!-- Modal 1: Cài đặt thuộc tính linh kiện -->
+    <div id="modal-edit" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Thông số linh kiện</h3>
+                <button onclick="toggleModal('modal-edit', false)" class="modal-close">×</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <label class="form-label">Nhãn liên kết (Tag - VD: -K1, -T1, -START):</label>
+                    <input id="edit-tag" type="text" class="form-input">
+                    <p style="font-size:10.5px;color:#94a3b8;margin:4px 0 0;">Các tiếp điểm cùng nhãn với cuộn hút sẽ tự động đóng/mở đồng bộ.</p>
+                </div>
+
+                <div id="edit-timer-group" class="hidden">
+                    <label class="form-label">Thời gian trễ Timer (giây):</label>
+                    <input id="edit-delay" type="number" step="0.5" min="0.5" max="300" class="form-input">
+                </div>
+
+                <div id="edit-color-group" class="hidden">
+                    <label class="form-label">Màu đèn tín hiệu:</label>
+                    <div class="color-grid">
+                        <button type="button" onclick="selectLampColor('green')" id="col-green" class="color-opt" style="background:rgba(16,185,129,0.2);color:#6ee7b7;">Xanh lá</button>
+                        <button type="button" onclick="selectLampColor('yellow')" id="col-yellow" class="color-opt" style="background:rgba(245,158,11,0.2);color:#fcd34d;">Vàng</button>
+                        <button type="button" onclick="selectLampColor('red')" id="col-red" class="color-opt" style="background:rgba(244,63,94,0.2);color:#fda4af;">Đỏ</button>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;margin-top:4px;">
+                    <button onclick="toggleModal('modal-edit', false)" class="btn-secondary" style="flex:1;">Hủy</button>
+                    <button onclick="saveComponentProps()" class="btn-primary" style="flex:1;">Lưu thay đổi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 2: Mẫu mạch công nghiệp có sẵn -->
+    <div id="modal-presets" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color:#fcd34d;">Thư viện Mẫu Mạch Chuẩn</h3>
+                <button onclick="toggleModal('modal-presets', false)" class="modal-close">×</button>
+            </div>
+            <div>
+                <button onclick="loadPreset('traffic')" class="preset-card">
+                    <div style="font-weight:700;color:#34d399;font-size:13px;">1. Mạch tuần tự 3 đèn Xanh – Vàng – Đỏ (10s)</div>
+                    <p style="color:#94a3b8;font-size:11.5px;margin:4px 0 0;">Nhấn START đèn Xanh sáng 10s → Vàng 10s → Đỏ 10s → Tự động lặp lại chu trình.</p>
+                </button>
+                <button onclick="loadPreset('dol')" class="preset-card">
+                    <div style="font-weight:700;color:#38bdf8;font-size:13px;">2. Mạch khởi động tự giữ Động cơ 3 pha (DOL)</div>
+                    <p style="color:#94a3b8;font-size:11.5px;margin:4px 0 0;">Gồm mạch động lực 3 pha (CB3, K1, Rơ-le nhiệt FR, Motor M3~) và mạch điều khiển Start/Stop.</p>
+                </button>
+                <button onclick="loadPreset('reverse')" class="preset-card">
+                    <div style="font-weight:700;color:#fbbf24;font-size:13px;">3. Mạch đảo chiều quay Động cơ có khóa chéo</div>
+                    <p style="color:#94a3b8;font-size:11.5px;margin:4px 0 0;">Điều khiển động cơ 3 pha quay Thuận (-K1) / Nghịch (-K2) an toàn với tiếp điểm khóa chéo.</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: Lưu / Mở / Xuất file JSON -->
+    <div id="modal-storage" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title">Quản lý Dự án & Sao lưu</h3>
+                <button onclick="toggleModal('modal-storage', false)" class="modal-close">×</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <label class="form-label">Tên bản vẽ hiện tại:</label>
+                    <div style="display:flex;gap:8px;">
+                        <input id="save-name-input" type="text" placeholder="Ví dụ: Mach_Den_1" class="form-input" style="flex:1;">
+                        <button onclick="saveToLocal()" class="btn-success">Lưu máy</button>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="form-label" style="font-weight:600;">Danh sách bản vẽ đã lưu trên điện thoại:</div>
+                    <div id="saved-list" style="max-height:140px;overflow-y:auto;background:#020617;padding:8px;border-radius:10px;border:1px solid #1e293b;display:flex;flex-direction:column;gap:6px;"></div>
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px;border-top:1px solid #1e293b;">
+                    <button onclick="newBlankCircuit()" class="btn-secondary" style="color:#fda4af;">Tạo mới</button>
+                    <button onclick="exportJSON()" class="btn-secondary" style="color:#7dd3fc;">Xuất JSON</button>
+                    <label class="btn-secondary" style="color:#fcd34d;display:flex;align-items:center;justify-content:center;">
+                        Nhập JSON
+                        <input type="file" accept=".json" onchange="importJSON(event)" class="hidden">
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 4: Cài đặt Icon Màn hình chính & Chế độ Offline PWA -->
+    <div id="modal-pwa" class="modal-backdrop">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 class="modal-title" style="color:#34d399;">📲 Cài đặt App & Chạy Offline 100%</h3>
+                <button onclick="toggleModal('modal-pwa', false)" class="modal-close">×</button>
+            </div>
+
+            <div style="display:flex;align-items:center;gap:12px;background:#1e293b;padding:10px;border-radius:12px;border:1px solid #334155;margin-bottom:12px;">
+                <img id="preview-app-icon" alt="App Icon" style="width:64px;height:64px;border-radius:14px;border:1px solid #475569;box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+                <div style="font-size:11.5px;line-height:1.45;">
+                    <div style="font-weight:700;font-size:13px;color:#ffffff;">CADe_SIMU Mobile</div>
+                    <div id="sw-status-detail" style="color:#6ee7b7;font-weight:600;margin-top:2px;">✓ Bộ nhớ đệm Offline đã sẵn sàng</div>
+                    <button onclick="downloadGeneratedIcon()" style="margin-top:6px;background:#0f172a;border:1px solid #38bdf8;color:#7dd3fc;padding:4px 8px;border-radius:6px;font-size:10.5px;font-weight:600;cursor:pointer;">
+                        ⬇ Tải file Icon PNG (512×512)
+                    </button>
+                </div>
+            </div>
+
+            <div style="font-size:12px;color:#cbd5e1;line-height:1.5;display:flex;flex-direction:column;gap:8px;">
+                <div style="font-weight:700;color:#fcd34d;">Cách ghim icon ra màn hình chính iPhone:</div>
+                <div style="background:#1e293b;padding:10px;border-radius:10px;border:1px solid #334155;">
+                    <p style="margin:0 0 6px;"><b>Bước 1:</b> Mở file này trên trình duyệt <b>Safari</b> (qua link GitHub Pages hoặc Netlify Drop).</p>
+                    <p style="margin:0 0 6px;"><b>Bước 2:</b> Nhấn nút <b>Chia sẻ (Share)</b> ở thanh dưới cùng Safari → chọn <b>Thêm vào MH chính (Add to Home Screen)</b>.</p>
+                    <p style="margin:0;"><b>Bước 3:</b> Icon chuẩn công nghiệp ở trên sẽ tự động gắn vào màn hình chính. Sau lần mở đầu tiên, bạn có thể <b>tắt hoàn toàn Wi-Fi / 4G</b> và sử dụng bình thường.</p>
+                </div>
+            </div>
+
+            <button onclick="toggleModal('modal-pwa', false)" class="btn-success" style="width:100%;margin-top:12px;">Đóng</button>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+           0. TỰ ĐỘNG SINH ICON APP ĐỘ PHÂN GIẢI CAO & CẤU HÌNH OFFLINE PWA
+           ============================================================================ */
+        let generatedIcon512Url = '';
+
+        function generateIndustrialAppIcon(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const s = size / 512;
+
+            // 1. Nền xanh kỹ thuật công nghiệp (Blueprint Slate Gradient)
+            const bgGrad = ctx.createLinearGradient(0, 0, size, size);
+            bgGrad.addColorStop(0, '#0f172a');
+            bgGrad.addColorStop(0.55, '#1e3a8a');
+            bgGrad.addColorStop(1, '#090d16');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, size, size);
+
+            // 2. Lưới tọa độ kỹ thuật mờ (CAD Grid)
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+            ctx.lineWidth = 2 * s;
+            const step = 48 * s;
+            for (let x = step; x < size; x += step) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, size); ctx.stroke();
+            }
+            for (let y = step; y < size; y += step) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(size, y); ctx.stroke();
+            }
+
+            // 3. Khung viền mạch điện chuẩn IEC
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+            ctx.lineWidth = 6 * s;
+            ctx.strokeRect(26 * s, 26 * s, 460 * s, 460 * s);
+
+            // 4. Thanh nguồn trên (+L màu đỏ rực) & Thanh nguồn dưới (-N màu xanh dương)
+            ctx.lineCap = 'round';
+            // Bus trên (+L)
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 12 * s;
+            ctx.shadowColor = 'rgba(239, 68, 68, 0.8)';
+            ctx.shadowBlur = 14 * s;
+            ctx.beginPath();
+            ctx.moveTo(76 * s, 96 * s);
+            ctx.lineTo(436 * s, 96 * s);
+            ctx.stroke();
+
+            // Bus dưới (-N)
+            ctx.strokeStyle = '#38bdf8';
+            ctx.shadowColor = 'rgba(56, 189, 248, 0.8)';
+            ctx.beginPath();
+            ctx.moveTo(76 * s, 356 * s);
+            ctx.lineTo(436 * s, 356 * s);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // 5. Ký hiệu tiếp điểm Contactor đang đóng (bên trái)
+            ctx.strokeStyle = '#f8fafc';
+            ctx.lineWidth = 10 * s;
+            // Dây dọc trên
+            ctx.beginPath(); ctx.moveTo(156 * s, 96 * s); ctx.lineTo(156 * s, 166 * s); ctx.stroke();
+            // Lưỡi tiếp điểm đóng màu xanh lá phát sáng
+            ctx.strokeStyle = '#22c55e';
+            ctx.shadowColor = 'rgba(34, 197, 94, 0.9)';
+            ctx.shadowBlur = 12 * s;
+            ctx.beginPath(); ctx.moveTo(156 * s, 166 * s); ctx.lineTo(156 * s, 232 * s); ctx.stroke();
+            ctx.shadowBlur = 0;
+            // Dây xuống cuộn hút K1
+            ctx.strokeStyle = '#f8fafc';
+            ctx.beginPath(); ctx.moveTo(156 * s, 232 * s); ctx.lineTo(156 * s, 266 * s); ctx.stroke();
+
+            // Cuộn hút Contactor K1 (hình chữ nhật cam phát sáng)
+            ctx.fillStyle = '#f59e0b';
+            ctx.strokeStyle = '#fef08a';
+            ctx.lineWidth = 6 * s;
+            ctx.fillRect(122 * s, 266 * s, 68 * s, 52 * s);
+            ctx.strokeRect(122 * s, 266 * s, 68 * s, 52 * s);
+            // Dây về nguồn nguội
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 10 * s;
+            ctx.beginPath(); ctx.moveTo(156 * s, 318 * s); ctx.lineTo(156 * s, 356 * s); ctx.stroke();
+
+            // 6. Ký hiệu Đèn tín hiệu công nghiệp đang sáng (bên phải)
+            ctx.strokeStyle = '#ef4444';
+            ctx.lineWidth = 10 * s;
+            ctx.beginPath(); ctx.moveTo(346 * s, 96 * s); ctx.lineTo(346 * s, 178 * s); ctx.stroke();
+
+            // Vòng tròn đèn báo xanh lá rực rỡ
+            ctx.fillStyle = '#22c55e';
+            ctx.shadowColor = 'rgba(34, 197, 94, 0.95)';
+            ctx.shadowBlur = 24 * s;
+            ctx.beginPath();
+            ctx.arc(346 * s, 224 * s, 46 * s, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 7 * s;
+            ctx.stroke();
+            // Dấu chéo chữ X bên trong đèn chuẩn IEC
+            ctx.beginPath();
+            ctx.moveTo(316 * s, 194 * s); ctx.lineTo(376 * s, 254 * s);
+            ctx.moveTo(376 * s, 194 * s); ctx.lineTo(316 * s, 254 * s);
+            ctx.stroke();
+
+            // Dây từ đèn xuống bus nguội
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 10 * s;
+            ctx.beginPath(); ctx.moveTo(346 * s, 270 * s); ctx.lineTo(346 * s, 356 * s); ctx.stroke();
+
+            // 7. Chữ thương hiệu "CADe_SIMU" sắc nét ở đáy biểu tượng
+            ctx.fillStyle = '#ffffff';
+            ctx.font = `900 ${Math.round(54 * s)}px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('CADe_SIMU', 256 * s, 428 * s);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function initOfflinePWA() {
+            try {
+                // Tạo các kích thước icon chuẩn iOS (180x180) & Android/PWA (192x192, 512x512)
+                const icon180 = generateIndustrialAppIcon(180);
+                const icon192 = generateIndustrialAppIcon(192);
+                generatedIcon512Url = generateIndustrialAppIcon(512);
+
+                // Gắn icon vào thẻ <link> trên <head> và giao diện
+                document.getElementById('apple-touch-icon-link').href = icon180;
+                document.getElementById('favicon-link').href = icon192;
+                document.getElementById('header-app-icon').src = icon180;
+                document.getElementById('preview-app-icon').src = generatedIcon512Url;
+
+                // Tạo Web App Manifest động qua Blob URL
+                const manifestData = {
+                    name: 'CADe_SIMU Mobile',
+                    short_name: 'CADe_SIMU',
+                    description: 'Phần mềm vẽ và mô phỏng mạch điện công nghiệp chuẩn IEC',
+                    start_url: window.location.href,
+                    display: 'standalone',
+                    orientation: 'any',
+                    background_color: '#0f172a',
+                    theme_color: '#0f172a',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: generatedIcon512Url, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+                const manifestBlob = new Blob([JSON.stringify(manifestData)], { type: 'application/manifest+json' });
+                document.getElementById('manifest-link').href = URL.createObjectURL(manifestBlob);
+
+                // Đăng ký Service Worker nội tuyến (Cache-First) để chạy 100% khi tắt Wi-Fi
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+                    const swCode = `
+                        const CACHE_NAME = 'cadesimu-mobile-offline-v1';
+                        self.addEventListener('install', (event) => {
+                            self.skipWaiting();
+                            event.waitUntil(
+                                caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]))
+                            );
+                        });
+                        self.addEventListener('activate', (event) => {
+                            event.waitUntil(self.clients.claim());
+                        });
+                        self.addEventListener('fetch', (event) => {
+                            if (event.request.method !== 'GET') return;
+                            event.respondWith(
+                                caches.match(event.request).then((cached) => {
+                                    if (cached) return cached;
+                                    return fetch(event.request).then((response) => {
+                                        const copy = response.clone();
+                                        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+                                        return response;
+                                    }).catch(() => caches.match(self.registration.scope));
+                                })
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swUrl = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swUrl).then(() => {
+                        document.getElementById('sw-status-detail').textContent = '✓ Service Worker đã lưu cache — Chạy Offline 100%';
+                    }).catch(() => {
+                        document.getElementById('sw-status-detail').textContent = '✓ Chạy độc lập không phụ thuộc mạng ngoài';
+                    });
+                }
+            } catch (err) {
+                console.warn('PWA init warning:', err);
+            }
+
+            // Theo dõi trạng thái Online / Offline thực tế của điện thoại
+            const updateOnlineStatus = () => {
+                const label = document.getElementById('offline-label');
+                if (navigator.onLine) {
+                    label.textContent = 'Offline Ready';
+                } else {
+                    label.textContent = 'Chế độ Offline';
+                }
+            };
+            window.addEventListener('online', updateOnlineStatus);
+            window.addEventListener('offline', updateOnlineStatus);
+            updateOnlineStatus();
+        }
+
+        function downloadGeneratedIcon() {
+            if (!generatedIcon512Url) return;
+            const a = document.createElement('a');
+            a.href = generatedIcon512Url;
+            a.download = 'CADe_SIMU_Icon_512.png';
+            a.click();
+        }
+
+        /* ============================================================================
+           1. ĐỊNH NGHĨA THƯ VIỆN LINH KIỆN & CHÂN KẾT NỐI (PINS) CHUẨN LƯỚI 20PX
+           ============================================================================ */
+        const GRID = 20;
+
+        const COMPONENT_DEFS = {
+            'L1': {
+                name: 'Nguồn Pha L1', tab: 'power', defaultTag: 'L1',
+                pins: [{ id: 'p1', dx: 0, dy: 20, label: 'L' }],
+                isHotSource: true, phase: 'L1'
+            },
+            'N': {
+                name: 'Nguồn Trung tính N', tab: 'power', defaultTag: 'N',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: 'N' }],
+                isNeutralSource: true
+            },
+            'L3_SRC': {
+                name: 'Nguồn 3 Pha', tab: 'power', defaultTag: '3~',
+                pins: [
+                    { id: 'p1', dx: -20, dy: 20, label: 'L1', phase: 'L1' },
+                    { id: 'p2', dx: 0, dy: 20, label: 'L2', phase: 'L2' },
+                    { id: 'p3', dx: 20, dy: 20, label: 'L3', phase: 'L3' }
+                ],
+                is3PhaseSource: true
+            },
+            'CB1': {
+                name: 'Aptomat 1P', tab: 'power', defaultTag: '-Q1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: '1' }, { id: 'p2', dx: 0, dy: 20, label: '2' }],
+                interactiveSwitch: true, defaultClosed: true
+            },
+            'CB3': {
+                name: 'Aptomat 3P', tab: 'power', defaultTag: '-Q0',
+                pins: [
+                    { id: 'p1', dx: -20, dy: -20, label: '1' }, { id: 'p2', dx: 0, dy: -20, label: '3' }, { id: 'p3', dx: 20, dy: -20, label: '5' },
+                    { id: 'p4', dx: -20, dy: 20, label: '2' }, { id: 'p5', dx: 0, dy: 20, label: '4' }, { id: 'p6', dx: 20, dy: 20, label: '6' }
+                ],
+                interactiveSwitch: true, defaultClosed: true
+            },
+            'FR': {
+                name: 'Rơ-le nhiệt', tab: 'power', defaultTag: '-F1',
+                pins: [
+                    { id: 'p1', dx: -20, dy: -20, label: '1' }, { id: 'p2', dx: 0, dy: -20, label: '3' }, { id: 'p3', dx: 20, dy: -20, label: '5' },
+                    { id: 'p4', dx: -20, dy: 20, label: '2' }, { id: 'p5', dx: 0, dy: 20, label: '4' }, { id: 'p6', dx: 20, dy: 20, label: '6' }
+                ],
+                interactiveSwitch: true, defaultClosed: true
+            },
+
+            'PB_NO': {
+                name: 'Nút nhấn NO', tab: 'contacts', defaultTag: '-START',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: '3' }, { id: 'p2', dx: 0, dy: 20, label: '4' }],
+                pushButton: 'NO'
+            },
+            'PB_NC': {
+                name: 'Nút nhấn NC', tab: 'contacts', defaultTag: '-STOP',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: '1' }, { id: 'p2', dx: 0, dy: 20, label: '2' }],
+                pushButton: 'NC'
+            },
+            'SW': {
+                name: 'Công tắc gạt', tab: 'contacts', defaultTag: '-S1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: '1' }, { id: 'p2', dx: 0, dy: 20, label: '2' }],
+                interactiveSwitch: true, defaultClosed: false
+            },
+            'CONT_NO': {
+                name: 'Tiếp điểm NO', tab: 'contacts', defaultTag: '-K1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: '13' }, { id: 'p2', dx: 0, dy: 20, label: '14' }],
+                auxContact: 'NO'
+            },
+            'CONT_NC': {
+                name: 'Tiếp điểm NC', tab: 'contacts', defaultTag: '-K1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: '21' }, { id: 'p2', dx: 0, dy: 20, label: '22' }],
+                auxContact: 'NC'
+            },
+            'TON_NO': {
+                name: 'Mở chậm NO', tab: 'contacts', defaultTag: '-T1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: '17' }, { id: 'p2', dx: 0, dy: 20, label: '18' }],
+                auxContact: 'NO', isTimerContact: true
+            },
+            'TON_NC': {
+                name: 'Đóng chậm NC', tab: 'contacts', defaultTag: '-T1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: '15' }, { id: 'p2', dx: 0, dy: 20, label: '16' }],
+                auxContact: 'NC', isTimerContact: true
+            },
+            'CONT_3P': {
+                name: 'Tiếp điểm 3P', tab: 'contacts', defaultTag: '-K1',
+                pins: [
+                    { id: 'p1', dx: -20, dy: -20, label: '1' }, { id: 'p2', dx: 0, dy: -20, label: '3' }, { id: 'p3', dx: 20, dy: -20, label: '5' },
+                    { id: 'p4', dx: -20, dy: 20, label: '2' }, { id: 'p5', dx: 0, dy: 20, label: '4' }, { id: 'p6', dx: 20, dy: 20, label: '6' }
+                ],
+                auxContact3P: true
+            },
+
+            'COIL': {
+                name: 'Cuộn hút K', tab: 'loads', defaultTag: '-K1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: 'A1' }, { id: 'p2', dx: 0, dy: 20, label: 'A2' }],
+                isCoil: true
+            },
+            'TON': {
+                name: 'Timer TON', tab: 'loads', defaultTag: '-T1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: 'A1' }, { id: 'p2', dx: 0, dy: 20, label: 'A2' }],
+                isTimer: true, defaultDelay: 10.0
+            },
+            'LAMP': {
+                name: 'Đèn báo H', tab: 'loads', defaultTag: '-H1',
+                pins: [{ id: 'p1', dx: 0, dy: -20, label: 'X1' }, { id: 'p2', dx: 0, dy: 20, label: 'X2' }],
+                isLamp: true, defaultColor: 'green'
+            },
+            'MOTOR3': {
+                name: 'Động cơ 3~', tab: 'loads', defaultTag: '-M1',
+                pins: [
+                    { id: 'p1', dx: -20, dy: -20, label: 'U1' },
+                    { id: 'p2', dx: 0, dy: -20, label: 'V1' },
+                    { id: 'p3', dx: 20, dy: -20, label: 'W1' }
+                ],
+                isMotor3: true
+            }
+        };
+
+        /* ============================================================================
+           2. TRẠNG THÁI ỨNG DỤNG & BỘ NHỚ LỊCH SỬ (UNDO/REDO)
+           ============================================================================ */
+        const app = {
+            title: 'Mạch Tuần Tự 3 Đèn',
+            components: [],
+            wires: [],
+            history: [],
+            historyIndex: -1,
+
+            activeTab: 'tools',
+            activeTool: 'select',
+            selectedId: null,
+            wireStartPin: null,
+            pushLatchMode: false,
+
+            panX: 0,
+            panY: 0,
+            scale: 1,
+
+            simulating: false,
+            simSpeed: 1,
+            tagStates: {},
+            timers: {},
+            hotNodes: new Set(),
+            neutralNodes: new Set(),
+            hotWires: new Set(),
+            neutralWires: new Set(),
+            energizedLoads: new Set(),
+            motorStates: {}
+        };
+
+        let lastFrameTime = performance.now();
+        let editColorTemp = 'green';
+
+        function snap(val) {
+            return Math.round(val / GRID) * GRID;
+        }
+
+        function uid(prefix = 'id') {
+            return `${prefix}_${Math.random().toString(36).substr(2, 7)}`;
+        }
+
+        /* ============================================================================
+           3. TÍNH TOÁN TỌA ĐỘ CHÂN LINH KIỆN & ĐỒ THỊ DÂY DẪN
+           ============================================================================ */
+        function getPinWorldPos(comp, pin) {
+            const rot = (comp.rot || 0) % 360;
+            let rx = pin.dx;
+            let ry = pin.dy;
+            if (rot === 90) {
+                rx = -pin.dy;
+                ry = pin.dx;
+            } else if (rot === 180) {
+                rx = -pin.dx;
+                ry = -pin.dy;
+            } else if (rot === 270) {
+                rx = pin.dy;
+                ry = -pin.dx;
+            }
+            return {
+                x: snap(comp.x + rx),
+                y: snap(comp.y + ry)
+            };
+        }
+
+        function getAllPins() {
+            const list = [];
+            for (const comp of app.components) {
+                const def = COMPONENT_DEFS[comp.type];
+                if (!def) continue;
+                for (const pin of def.pins) {
+                    const pos = getPinWorldPos(comp, pin);
+                    list.push({
+                        compId: comp.id,
+                        pinId: pin.id,
+                        label: pin.label,
+                        phase: pin.phase || null,
+                        x: pos.x,
+                        y: pos.y
+                    });
+                }
+            }
+            return list;
+        }
+
+        function createOrthogonalWire(p1, p2) {
+            const points = [{ x: p1.x, y: p1.y }];
+            if (p1.x === p2.x || p1.y === p2.y) {
+                points.push({ x: p2.x, y: p2.y });
+            } else {
+                const midY = snap((p1.y + p2.y) / 2);
+                if (midY !== p1.y && midY !== p2.y) {
+                    points.push({ x: p1.x, y: midY });
+                    points.push({ x: p2.x, y: midY });
+                } else {
+                    points.push({ x: p2.x, y: p1.y });
+                }
+                points.push({ x: p2.x, y: p2.y });
+            }
+            return { id: uid('w'), points };
+        }
+
+        function getWireSegments20px(wire) {
+            const segs = [];
+            for (let i = 0; i < wire.points.length - 1; i++) {
+                const a = wire.points[i];
+                const b = wire.points[i + 1];
+                if (a.x === b.x) {
+                    const step = b.y > a.y ? GRID : -GRID;
+                    for (let y = a.y; y !== b.y; y += step) {
+                        segs.push([{ x: a.x, y }, { x: a.x, y: y + step }]);
+                    }
+                } else if (a.y === b.y) {
+                    const step = b.x > a.x ? GRID : -GRID;
+                    for (let x = a.x; x !== b.x; x += step) {
+                        segs.push([{ x, y: a.y }, { x: x + step, y: a.y }]);
+                    }
+                }
+            }
+            return segs;
+        }
+
+        function computeJunctionDots() {
+            const degreeMap = new Map();
+            const addDeg = (x, y, val) => {
+                const k = `${x},${y}`;
+                degreeMap.set(k, (degreeMap.get(k) || 0) + val);
+            };
+
+            for (const wire of app.wires) {
+                const segs = getWireSegments20px(wire);
+                for (const [a, b] of segs) {
+                    addDeg(a.x, a.y, 1);
+                    addDeg(b.x, b.y, 1);
+                }
+            }
+            for (const pin of getAllPins()) {
+                addDeg(pin.x, pin.y, 1);
+            }
+
+            const dots = [];
+            for (const [key, deg] of degreeMap.entries()) {
+                if (deg >= 3) {
+                    const [x, y] = key.split(',').map(Number);
+                    dots.push({ x, y, key });
+                }
+            }
+            return dots;
+        }
+
+        /* ============================================================================
+           4. BỘ GIẢI MẠCH ĐIỆN THỜI GIAN THỰC (REAL-TIME CIRCUIT SOLVER)
+           ============================================================================ */
+        function solveElectricalCircuit(dt) {
+            if (!app.simulating) return;
+
+            const activeTags = {};
+            for (const comp of app.components) {
+                const def = COMPONENT_DEFS[comp.type];
+                if (!def) continue;
+                if (def.isCoil && app.energizedLoads.has(comp.id)) {
+                    activeTags[comp.tag] = true;
+                }
+                if (def.isTimer) {
+                    const tState = app.timers[comp.id];
+                    if (tState && tState.q) {
+                        activeTags[comp.tag] = true;
+                    }
+                }
+            }
+            app.tagStates = activeTags;
+
+            const adj = new Map();
+            const connect = (k1, k2, meta = null) => {
+                if (!adj.has(k1)) adj.set(k1, []);
+                if (!adj.has(k2)) adj.set(k2, []);
+                adj.get(k1).push({ to: k2, meta });
+                adj.get(k2).push({ to: k1, meta });
+            };
+
+            for (const wire of app.wires) {
+                const segs = getWireSegments20px(wire);
+                for (const [a, b] of segs) {
+                    connect(`${a.x},${a.y}`, `${b.x},${b.y}`, { wireId: wire.id });
+                }
+            }
+
+            for (const comp of app.components) {
+                const def = COMPONENT_DEFS[comp.type];
+                if (!def) continue;
+
+                if (def.interactiveSwitch || def.pushButton || def.auxContact) {
+                    let isClosed = false;
+                    if (def.interactiveSwitch) isClosed = !!comp.closed;
+                    else if (def.pushButton === 'NO') isClosed = !!comp.pressed;
+                    else if (def.pushButton === 'NC') isClosed = !comp.pressed;
+                    else if (def.auxContact === 'NO') isClosed = !!activeTags[comp.tag];
+                    else if (def.auxContact === 'NC') isClosed = !activeTags[comp.tag];
+
+                    comp._isClosedNow = isClosed;
+
+                    if (isClosed && def.pins.length >= 2) {
+                        const p1 = getPinWorldPos(comp, def.pins[0]);
+                        const p2 = getPinWorldPos(comp, def.pins[1]);
+                        connect(`${p1.x},${p1.y}`, `${p2.x},${p2.y}`, { compId: comp.id });
+                    }
+                }
+
+                if ((def.interactiveSwitch && def.pins.length === 6) || def.auxContact3P) {
+                    const isClosed = def.auxContact3P ? !!activeTags[comp.tag] : !!comp.closed;
+                    comp._isClosedNow = isClosed;
+                    if (isClosed) {
+                        for (let i = 0; i < 3; i++) {
+                            const topP = getPinWorldPos(comp, def.pins[i]);
+                            const botP = getPinWorldPos(comp, def.pins[i + 3]);
+                            connect(`${topP.x},${topP.y}`, `${botP.x},${botP.y}`, { compId: comp.id });
+                        }
+                    }
+                }
+            }
+
+            const hotNodePhase = new Map();
+            const neutralNodes = new Set();
+            const hotWires = new Set();
+            const neutralWires = new Set();
+            const hotQueue = [];
+            const neutralQueue = [];
+
+            for (const comp of app.components) {
+                const def = COMPONENT_DEFS[comp.type];
+                if (!def) continue;
+                if (def.isHotSource) {
+                    const p = getPinWorldPos(comp, def.pins[0]);
+                    const k = `${p.x},${p.y}`;
+                    hotNodePhase.set(k, def.phase || 'L1');
+                    hotQueue.push(k);
+                } else if (def.is3PhaseSource) {
+                    def.pins.forEach(pin => {
+                        const p = getPinWorldPos(comp, pin);
+                        const k = `${p.x},${p.y}`;
+                        hotNodePhase.set(k, pin.phase);
+                        hotQueue.push(k);
+                    });
+                } else if (def.isNeutralSource) {
+                    const p = getPinWorldPos(comp, def.pins[0]);
+                    const k = `${p.x},${p.y}`;
+                    neutralNodes.add(k);
+                    neutralQueue.push(k);
+                }
+            }
+
+            while (hotQueue.length > 0) {
+                const curr = hotQueue.shift();
+                const phase = hotNodePhase.get(curr);
+                const neighbors = adj.get(curr) || [];
+                for (const edge of neighbors) {
+                    if (edge.meta && edge.meta.wireId) hotWires.add(edge.meta.wireId);
+                    if (!hotNodePhase.has(edge.to)) {
+                        hotNodePhase.set(edge.to, phase);
+                        hotQueue.push(edge.to);
+                    }
+                }
+            }
+
+            while (neutralQueue.length > 0) {
+                const curr = neutralQueue.shift();
+                const neighbors = adj.get(curr) || [];
+                for (const edge of neighbors) {
+                    if (edge.meta && edge.meta.wireId) neutralWires.add(edge.meta.wireId);
+                    if (!neutralNodes.has(edge.to)) {
+                        neutralNodes.add(edge.to);
+                        neutralQueue.push(edge.to);
+                    }
+                }
+            }
+
+            app.hotNodes = new Set(hotNodePhase.keys());
+            app.neutralNodes = neutralNodes;
+            app.hotWires = hotWires;
+            app.neutralWires = neutralWires;
+
+            const newEnergized = new Set();
+            const newMotorStates = {};
+
+            for (const comp of app.components) {
+                const def = COMPONENT_DEFS[comp.type];
+                if (!def) continue;
+
+                if (def.isCoil || def.isTimer || def.isLamp) {
+                    const p1 = getPinWorldPos(comp, def.pins[0]);
+                    const p2 = getPinWorldPos(comp, def.pins[1]);
+                    const k1 = `${p1.x},${p1.y}`;
+                    const k2 = `${p2.x},${p2.y}`;
+
+                    const closedLoop = (hotNodePhase.has(k1) && neutralNodes.has(k2)) ||
+                                       (hotNodePhase.has(k2) && neutralNodes.has(k1));
+                    if (closedLoop) newEnergized.add(comp.id);
+
+                    if (def.isTimer) {
+                        if (!app.timers[comp.id]) app.timers[comp.id] = { et: 0, q: false };
+                        const tObj = app.timers[comp.id];
+                        const delay = parseFloat(comp.delay) || 10.0;
+                        if (closedLoop) {
+                            if (!tObj.q) {
+                                tObj.et += dt;
+                                if (tObj.et >= delay) {
+                                    tObj.et = delay;
+                                    tObj.q = true;
+                                }
+                            }
+                        } else {
+                            tObj.et = 0;
+                            tObj.q = false;
+                        }
+                    }
+                } else if (def.isMotor3) {
+                    const pU = getPinWorldPos(comp, def.pins[0]);
+                    const pV = getPinWorldPos(comp, def.pins[1]);
+                    const pW = getPinWorldPos(comp, def.pins[2]);
+                    const phU = hotNodePhase.get(`${pU.x},${pU.y}`);
+                    const phV = hotNodePhase.get(`${pV.x},${pV.y}`);
+                    const phW = hotNodePhase.get(`${pW.x},${pW.y}`);
+
+                    const phases = new Set([phU, phV, phW].filter(Boolean));
+                    if (phases.size === 3) {
+                        newEnergized.add(comp.id);
+                        const seq = `${phU}-${phV}-${phW}`;
+                        if (seq === 'L1-L2-L3' || seq === 'L2-L3-L1' || seq === 'L3-L1-L2') {
+                            newMotorStates[comp.id] = 'CW';
+                        } else {
+                            newMotorStates[comp.id] = 'CCW';
+                        }
+                    } else {
+                        newMotorStates[comp.id] = 'STOP';
+                    }
+                }
+            }
+
+            app.energizedLoads = newEnergized;
+            app.motorStates = newMotorStates;
+        }
+
+        /* ============================================================================
+           5. RENDER ĐỒ HỌA SVG LINH KIỆN & DÂY DẪN
+           ============================================================================ */
+        function renderComponentSVG(comp) {
+            const def = COMPONENT_DEFS[comp.type];
+            const isSelected = app.selectedId === comp.id;
+            const rot = comp.rot || 0;
+            const sim = app.simulating;
+
+            let isClosed = false;
+            if (sim) {
+                isClosed = !!comp._isClosedNow;
+            } else {
+                if (def.interactiveSwitch) isClosed = !!comp.closed;
+                else if (def.pushButton === 'NC' || def.auxContact === 'NC') isClosed = true;
+            }
+
+            const isEnergized = sim && app.energizedLoads.has(comp.id);
+            const strokeColor = isSelected ? '#0284c7' : '#0f172a';
+            let inner = '';
+
+            switch (comp.type) {
+                case 'L1':
+                    inner = `
+                        <polygon points="-8,-6 8,-6 0,8" fill="${sim ? '#dc2626' : '#fee2e2'}" stroke="#dc2626" stroke-width="1.6"/>
+                        <line x1="0" y1="8" x2="0" y2="20" stroke="${sim ? '#dc2626' : strokeColor}" stroke-width="2"/>
+                        <text x="0" y="-12" font-family="ui-monospace, monospace" font-size="11" font-weight="bold" fill="#dc2626" text-anchor="middle">${comp.tag}</text>
+                    `;
+                    break;
+                case 'N':
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-6" stroke="${sim ? '#1d4ed8' : strokeColor}" stroke-width="2"/>
+                        <rect x="-10" y="-6" width="20" height="14" rx="2" fill="${sim ? '#dbeafe' : '#eff6ff'}" stroke="#1d4ed8" stroke-width="1.6"/>
+                        <text x="0" y="5" font-family="ui-monospace, monospace" font-size="11" font-weight="bold" fill="#1d4ed8" text-anchor="middle">${comp.tag}</text>
+                    `;
+                    break;
+                case 'L3_SRC':
+                    inner = `
+                        <rect x="-28" y="-8" width="56" height="16" rx="3" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+                        <text x="-20" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#dc2626" text-anchor="middle">L1</text>
+                        <text x="0" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#dc2626" text-anchor="middle">L2</text>
+                        <text x="20" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#dc2626" text-anchor="middle">L3</text>
+                        <line x1="-20" y1="8" x2="-20" y2="20" stroke="#dc2626" stroke-width="1.8"/>
+                        <line x1="0" y1="8" x2="0" y2="20" stroke="#dc2626" stroke-width="1.8"/>
+                        <line x1="20" y1="8" x2="20" y2="20" stroke="#dc2626" stroke-width="1.8"/>
+                    `;
+                    break;
+                case 'CB1':
+                case 'SW': {
+                    const blade = isClosed
+                        ? `<line x1="0" y1="-10" x2="0" y2="10" stroke="#16a34a" stroke-width="2.4"/>`
+                        : `<line x1="-8" y1="-9" x2="0" y2="10" stroke="${strokeColor}" stroke-width="2"/>`;
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-10" stroke="${strokeColor}" stroke-width="2"/>
+                        <line x1="0" y1="10" x2="0" y2="20" stroke="${strokeColor}" stroke-width="2"/>
+                        ${blade}
+                        ${comp.type === 'CB1' ? `<line x1="-3" y1="-13" x2="3" y2="-7" stroke="${strokeColor}" stroke-width="1.5"/><line x1="3" y1="-13" x2="-3" y2="-7" stroke="${strokeColor}" stroke-width="1.5"/>` : ''}
+                        <text x="-14" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="end">${comp.tag}</text>
+                    `;
+                    break;
+                }
+                case 'CB3':
+                case 'FR':
+                case 'CONT_3P': {
+                    let poles = '';
+                    [-20, 0, 20].forEach(px => {
+                        const blade = isClosed
+                            ? `<line x1="${px}" y1="-10" x2="${px}" y2="10" stroke="${sim ? '#dc2626' : '#16a34a'}" stroke-width="2.2"/>`
+                            : `<line x1="${px - 7}" y1="-9" x2="${px}" y2="10" stroke="${strokeColor}" stroke-width="1.8"/>`;
+                        poles += `
+                            <line x1="${px}" y1="-20" x2="${px}" y2="-10" stroke="${strokeColor}" stroke-width="1.8"/>
+                            <line x1="${px}" y1="10" x2="${px}" y2="20" stroke="${strokeColor}" stroke-width="1.8"/>
+                            ${blade}
+                        `;
+                    });
+                    inner = `
+                        ${poles}
+                        <line x1="-24" y1="0" x2="20" y2="0" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+                        <text x="-28" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="end">${comp.tag}</text>
+                    `;
+                    break;
+                }
+                case 'PB_NO': {
+                    const blade = isClosed
+                        ? `<line x1="0" y1="-10" x2="0" y2="10" stroke="#16a34a" stroke-width="2.4"/>`
+                        : `<line x1="-8" y1="-9" x2="0" y2="10" stroke="${strokeColor}" stroke-width="2"/>`;
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-10" stroke="${strokeColor}" stroke-width="2"/>
+                        <line x1="0" y1="10" x2="0" y2="20" stroke="${strokeColor}" stroke-width="2"/>
+                        ${blade}
+                        <line x1="-15" y1="0" x2="-4" y2="0" stroke="${strokeColor}" stroke-width="1.3" stroke-dasharray="2,2"/>
+                        <polyline points="-15,-6 -19,-6 -19,6 -15,6" fill="none" stroke="${strokeColor}" stroke-width="1.5"/>
+                        <text x="-23" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#15803d" text-anchor="end">${comp.tag}</text>
+                    `;
+                    break;
+                }
+                case 'PB_NC': {
+                    const blade = isClosed
+                        ? `<line x1="5" y1="-11" x2="0" y2="10" stroke="${strokeColor}" stroke-width="2"/>`
+                        : `<line x1="11" y1="-11" x2="0" y2="10" stroke="#dc2626" stroke-width="2"/>`;
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-10" stroke="${strokeColor}" stroke-width="2"/>
+                        <line x1="0" y1="-10" x2="7" y2="-10" stroke="${strokeColor}" stroke-width="1.8"/>
+                        <line x1="0" y1="10" x2="0" y2="20" stroke="${strokeColor}" stroke-width="2"/>
+                        ${blade}
+                        <line x1="-15" y1="0" x2="2" y2="0" stroke="${strokeColor}" stroke-width="1.3" stroke-dasharray="2,2"/>
+                        <polyline points="-15,-6 -19,-6 -19,6 -15,6" fill="none" stroke="${strokeColor}" stroke-width="1.5"/>
+                        <text x="-23" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#dc2626" text-anchor="end">${comp.tag}</text>
+                    `;
+                    break;
+                }
+                case 'CONT_NO':
+                case 'TON_NO': {
+                    const blade = isClosed
+                        ? `<line x1="0" y1="-10" x2="0" y2="10" stroke="#16a34a" stroke-width="2.4"/>`
+                        : `<line x1="-8" y1="-9" x2="0" y2="10" stroke="${strokeColor}" stroke-width="2"/>`;
+                    const chute = comp.type === 'TON_NO'
+                        ? `<line x1="-12" y1="0" x2="-4" y2="0" stroke="${strokeColor}" stroke-width="1.2"/><path d="M-15,-5 Q-10,0 -15,5" fill="none" stroke="${strokeColor}" stroke-width="1.4"/>`
+                        : '';
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-10" stroke="${strokeColor}" stroke-width="2"/>
+                        <line x1="0" y1="10" x2="0" y2="20" stroke="${strokeColor}" stroke-width="2"/>
+                        ${blade}
+                        ${chute}
+                        <text x="11" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="start">${comp.tag}</text>
+                    `;
+                    break;
+                }
+                case 'CONT_NC':
+                case 'TON_NC': {
+                    const blade = isClosed
+                        ? `<line x1="5" y1="-11" x2="0" y2="10" stroke="${strokeColor}" stroke-width="2"/>`
+                        : `<line x1="11" y1="-11" x2="0" y2="10" stroke="#dc2626" stroke-width="2"/>`;
+                    const chute = comp.type === 'TON_NC'
+                        ? `<line x1="-11" y1="0" x2="2" y2="0" stroke="${strokeColor}" stroke-width="1.2"/><path d="M-14,-5 Q-9,0 -14,5" fill="none" stroke="${strokeColor}" stroke-width="1.4"/>`
+                        : '';
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-10" stroke="${strokeColor}" stroke-width="2"/>
+                        <line x1="0" y1="-10" x2="7" y2="-10" stroke="${strokeColor}" stroke-width="1.8"/>
+                        <line x1="0" y1="10" x2="0" y2="20" stroke="${strokeColor}" stroke-width="2"/>
+                        ${blade}
+                        ${chute}
+                        <text x="12" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="start">${comp.tag}</text>
+                    `;
+                    break;
+                }
+                case 'COIL':
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-12" stroke="${strokeColor}" stroke-width="2"/>
+                        <line x1="0" y1="12" x2="0" y2="20" stroke="${strokeColor}" stroke-width="2"/>
+                        <rect x="-14" y="-12" width="28" height="24" rx="2" fill="${isEnergized ? '#fb923c' : '#ffffff'}" stroke="${strokeColor}" stroke-width="1.8"/>
+                        <text x="-18" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="end">${comp.tag}</text>
+                    `;
+                    break;
+                case 'TON': {
+                    const tState = app.timers[comp.id] || { et: 0, q: false };
+                    const delay = parseFloat(comp.delay) || 10.0;
+                    const etText = sim ? `${tState.et.toFixed(1)}s` : `${delay}s`;
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-12" stroke="${strokeColor}" stroke-width="2"/>
+                        <line x1="0" y1="12" x2="0" y2="20" stroke="${strokeColor}" stroke-width="2"/>
+                        <rect x="-16" y="-12" width="32" height="24" rx="2" fill="${isEnergized ? '#fde047' : '#ffffff'}" stroke="${strokeColor}" stroke-width="1.8"/>
+                        <line x1="-6" y1="-12" x2="-6" y2="12" stroke="${strokeColor}" stroke-width="1.4"/>
+                        <line x1="-16" y1="-12" x2="-6" y2="12" stroke="${strokeColor}" stroke-width="1.4"/>
+                        <line x1="-6" y1="-12" x2="-16" y2="12" stroke="${strokeColor}" stroke-width="1.4"/>
+                        <text x="-20" y="0" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="end">${comp.tag}</text>
+                        <text x="-20" y="11" font-family="ui-monospace, monospace" font-size="9" font-weight="bold" fill="${isEnergized ? '#b45309' : '#64748b'}" text-anchor="end">${etText}</text>
+                    `;
+                    break;
+                }
+                case 'LAMP': {
+                    const colMap = {
+                        green: { on: '#22c55e', glow: 'url(#glow-green)', label: '#15803d' },
+                        yellow: { on: '#facc15', glow: 'url(#glow-yellow)', label: '#b45309' },
+                        red: { on: '#ef4444', glow: 'url(#glow-red)', label: '#b91c1c' }
+                    };
+                    const cfg = colMap[comp.color || 'green'] || colMap.green;
+                    inner = `
+                        <line x1="0" y1="-20" x2="0" y2="-13" stroke="${strokeColor}" stroke-width="2"/>
+                        <line x1="0" y1="13" x2="0" y2="20" stroke="${strokeColor}" stroke-width="2"/>
+                        <circle cx="0" cy="0" r="13" fill="${isEnergized ? cfg.on : '#ffffff'}" stroke="${strokeColor}" stroke-width="1.8" ${isEnergized ? `filter="${cfg.glow}"` : ''}/>
+                        <line x1="-9" y1="-9" x2="9" y2="9" stroke="${strokeColor}" stroke-width="1.5"/>
+                        <line x1="9" y1="-9" x2="-9" y2="9" stroke="${strokeColor}" stroke-width="1.5"/>
+                        <text x="17" y="4" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="${cfg.label}" text-anchor="start">${comp.tag}</text>
+                    `;
+                    break;
+                }
+                case 'MOTOR3': {
+                    const mState = app.motorStates[comp.id] || 'STOP';
+                    const spinClass = mState === 'CW' ? 'motor-cw' : (mState === 'CCW' ? 'motor-ccw' : '');
+                    inner = `
+                        <line x1="-20" y1="-20" x2="-20" y2="-12" stroke="${strokeColor}" stroke-width="1.8"/>
+                        <line x1="0" y1="-20" x2="0" y2="-16" stroke="${strokeColor}" stroke-width="1.8"/>
+                        <line x1="20" y1="-20" x2="20" y2="-12" stroke="${strokeColor}" stroke-width="1.8"/>
+                        <circle cx="0" cy="6" r="22" fill="${isEnergized ? '#dcfce7' : '#ffffff'}" stroke="${isEnergized ? '#16a34a' : strokeColor}" stroke-width="2"/>
+                        <g transform="translate(0, 6)">
+                            <g class="${spinClass}">
+                                <line x1="-14" y1="0" x2="14" y2="0" stroke="${isEnergized ? '#16a34a' : '#cbd5e1'}" stroke-width="2"/>
+                                <line x1="0" y1="-14" x2="0" y2="14" stroke="${isEnergized ? '#16a34a' : '#cbd5e1'}" stroke-width="2"/>
+                            </g>
+                            <circle cx="0" cy="0" r="11" fill="${isEnergized ? '#dcfce7' : '#ffffff'}"/>
+                            <text x="0" y="3" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="middle">M3~</text>
+                        </g>
+                        <text x="27" y="10" font-family="ui-monospace, monospace" font-size="10" font-weight="bold" fill="#0f172a" text-anchor="start">${comp.tag} ${mState !== 'STOP' ? `(${mState})` : ''}</text>
+                    `;
+                    break;
+                }
+            }
+
+            const selBox = isSelected && !sim
+                ? `<rect x="-28" y="-24" width="56" height="48" rx="6" fill="rgba(2,132,199,0.08)" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="4,2"/>`
+                : '';
+
+            return `
+                <g data-comp-id="${comp.id}" transform="translate(${comp.x}, ${comp.y}) rotate(${rot})" style="cursor:pointer;">
+                    ${selBox}
+                    <rect x="-24" y="-22" width="48" height="44" fill="transparent"/>
+                    ${inner}
+                </g>
+            `;
+        }
+
+        function renderCanvas() {
+            const wiresLayer = document.getElementById('wires-layer');
+            wiresLayer.innerHTML = app.wires.map(w => {
+                const ptsStr = w.points.map(p => `${p.x},${p.y}`).join(' ');
+                let cls = 'wire-dead';
+                if (app.simulating) {
+                    if (app.hotWires.has(w.id)) cls = 'wire-hot';
+                    else if (app.neutralWires.has(w.id)) cls = 'wire-neutral';
+                } else if (app.selectedId === w.id) {
+                    cls = 'wire-dead wire-selected';
+                }
+                return `
+                    <g data-wire-id="${w.id}" style="cursor:pointer;">
+                        <polyline points="${ptsStr}" stroke="transparent" stroke-width="16" fill="none"/>
+                        <polyline points="${ptsStr}" class="${cls}"/>
+                    </g>
+                `;
+            }).join('');
+
+            const junctionsLayer = document.getElementById('junctions-layer');
+            const dots = computeJunctionDots();
+            junctionsLayer.innerHTML = dots.map(d => {
+                let fill = '#0f172a';
+                if (app.simulating) {
+                    if (app.hotNodes.has(d.key)) fill = '#dc2626';
+                    else if (app.neutralNodes.has(d.key)) fill = '#1d4ed8';
+                }
+                return `<circle cx="${d.x}" cy="${d.y}" r="3.5" fill="${fill}"/>`;
+            }).join('');
+
+            const compLayer = document.getElementById('components-layer');
+            compLayer.innerHTML = app.components.map(renderComponentSVG).join('');
+
+            const pinsLayer = document.getElementById('pins-layer');
+            if (!app.simulating && app.activeTool === 'wire') {
+                const pins = getAllPins();
+                pinsLayer.innerHTML = pins.map(p => {
+                    const isStart = app.wireStartPin && app.wireStartPin.x === p.x && app.wireStartPin.y === p.y;
+                    return `
+                        <g data-pin-x="${p.x}" data-pin-y="${p.y}" style="cursor:pointer;">
+                            <circle cx="${p.x}" cy="${p.y}" r="14" fill="transparent"/>
+                            <circle cx="${p.x}" cy="${p.y}" r="${isStart ? 6 : 4.5}" fill="${isStart ? '#f59e0b' : '#0284c7'}" stroke="#ffffff" stroke-width="1.5"/>
+                        </g>
+                    `;
+                }).join('');
+            } else {
+                pinsLayer.innerHTML = '';
+            }
+
+            const hasSel = !!app.selectedId && !app.simulating;
+            document.getElementById('btn-delete').disabled = !hasSel;
+            const selComp = app.components.find(c => c.id === app.selectedId);
+            document.getElementById('btn-edit-comp').disabled = !(selComp && !app.simulating);
+            document.getElementById('btn-undo').disabled = app.historyIndex <= 0 || app.simulating;
+            document.getElementById('btn-redo').disabled = app.historyIndex >= app.history.length - 1 || app.simulating;
+        }
+
+        /* ============================================================================
+           6. LỊCH SỬ UNDO / REDO & THAO TÁC LINH KIỆN
+           ============================================================================ */
+        function pushHistory() {
+            const snapshot = JSON.stringify({
+                title: app.title,
+                components: app.components,
+                wires: app.wires
+            });
+            app.history = app.history.slice(0, app.historyIndex + 1);
+            app.history.push(snapshot);
+            if (app.history.length > 30) app.history.shift();
+            app.historyIndex = app.history.length - 1;
+        }
+
+        function undo() {
+            if (app.simulating || app.historyIndex <= 0) return;
+            app.historyIndex--;
+            const data = JSON.parse(app.history[app.historyIndex]);
+            app.components = data.components;
+            app.wires = data.wires;
+            app.selectedId = null;
+            renderCanvas();
+        }
+
+        function redo() {
+            if (app.simulating || app.historyIndex >= app.history.length - 1) return;
+            app.historyIndex++;
+            const data = JSON.parse(app.history[app.historyIndex]);
+            app.components = data.components;
+            app.wires = data.wires;
+            app.selectedId = null;
+            renderCanvas();
+        }
+
+        function addComponent(type) {
+            if (app.simulating) return;
+            const def = COMPONENT_DEFS[type];
+            if (!def) return;
+
+            const vp = document.getElementById('canvas-viewport');
+            const cx = snap((vp.clientWidth / 2 - app.panX) / app.scale);
+            const cy = snap((vp.clientHeight / 2 - app.panY) / app.scale);
+
+            const newComp = {
+                id: uid('c'),
+                type,
+                x: Math.max(60, Math.min(900, cx)),
+                y: Math.max(60, Math.min(660, cy)),
+                rot: 0,
+                tag: def.defaultTag,
+                closed: def.defaultClosed || false,
+                delay: def.defaultDelay || 10.0,
+                color: def.defaultColor || 'green'
+            };
+
+            app.components.push(newComp);
+            app.selectedId = newComp.id;
+            app.activeTool = 'select';
+            pushHistory();
+            renderDock();
+            renderCanvas();
+            setStatus(`Đã thêm <b>${def.name}</b> (${newComp.tag}). Kéo để di chuyển vị trí.`);
+        }
+
+        function rotateSelected() {
+            if (app.simulating || !app.selectedId) {
+                setStatus('Chọn một linh kiện trước khi xoay 90°.');
+                return;
+            }
+            const comp = app.components.find(c => c.id === app.selectedId);
+            if (!comp) return;
+            comp.rot = ((comp.rot || 0) + 90) % 360;
+            pushHistory();
+            renderCanvas();
+        }
+
+        function deleteSelected() {
+            if (app.simulating || !app.selectedId) return;
+            app.components = app.components.filter(c => c.id !== app.selectedId);
+            app.wires = app.wires.filter(w => w.id !== app.selectedId);
+            app.selectedId = null;
+            pushHistory();
+            renderCanvas();
+            setStatus('Đã xóa đối tượng.');
+        }
+
+        /* ============================================================================
+           7. SỰ KIỆN CẢM ỨNG (POINTER EVENTS)
+           ============================================================================ */
+        let pointerState = {
+            mode: null,
+            comp: null,
+            startClientX: 0,
+            startClientY: 0,
+            origX: 0,
+            origY: 0,
+            moved: false
+        };
+        let lastTapTime = 0;
+        let lastTapCompId = null;
+
+        function screenToSvg(clientX, clientY) {
+            const svg = document.getElementById('cad-svg');
+            const rect = svg.getBoundingClientRect();
+            const scaleX = 960 / rect.width;
+            const scaleY = 720 / rect.height;
+            return {
+                x: (clientX - rect.left) * scaleX,
+                y: (clientY - rect.top) * scaleY
+            };
+        }
+
+        const viewport = document.getElementById('canvas-viewport');
+
+        viewport.addEventListener('pointerdown', (e) => {
+            const target = e.target;
+            const pinEl = target.closest('[data-pin-x]');
+            const compEl = target.closest('[data-comp-id]');
+            const wireEl = target.closest('[data-wire-id]');
+
+            if (app.simulating) {
+                if (compEl) {
+                    const compId = compEl.getAttribute('data-comp-id');
+                    const comp = app.components.find(c => c.id === compId);
+                    if (comp) {
+                        const def = COMPONENT_DEFS[comp.type];
+                        if (def.interactiveSwitch) {
+                            comp.closed = !comp.closed;
+                            setStatus(`${comp.tag}: ${comp.closed ? 'ĐÃ ĐÓNG (ON)' : 'ĐÃ NGẮT (OFF)'}`);
+                        } else if (def.pushButton) {
+                            if (app.pushLatchMode) {
+                                comp.pressed = !comp.pressed;
+                            } else {
+                                comp.pressed = true;
+                                clearTimeout(comp._releaseTimer);
+                                comp._releaseTimer = setTimeout(() => { comp.pressed = false; }, 400);
+                            }
+                            setStatus(`Đã tác động nút nhấn ${comp.tag}`);
+                        }
+                    }
+                    return;
+                }
+                pointerState = {
+                    mode: 'pan',
+                    startClientX: e.clientX,
+                    startClientY: e.clientY,
+                    origX: app.panX,
+                    origY: app.panY
+                };
+                return;
+            }
+
+            if (app.activeTool === 'wire') {
+                let clickedPos = null;
+                if (pinEl) {
+                    clickedPos = {
+                        x: Number(pinEl.getAttribute('data-pin-x')),
+                        y: Number(pinEl.getAttribute('data-pin-y'))
+                    };
+                } else {
+                    const svgPt = screenToSvg(e.clientX, e.clientY);
+                    const sx = snap(svgPt.x);
+                    const sy = snap(svgPt.y);
+                    const nearPin = getAllPins().find(p => Math.hypot(p.x - sx, p.y - sy) <= 20);
+                    clickedPos = nearPin ? { x: nearPin.x, y: nearPin.y } : { x: sx, y: sy };
+                }
+
+                if (!app.wireStartPin) {
+                    app.wireStartPin = clickedPos;
+                    setStatus(`Điểm đầu dây (${clickedPos.x}, ${clickedPos.y}). Chạm điểm thứ hai để nối dây.`);
+                } else {
+                    if (app.wireStartPin.x !== clickedPos.x || app.wireStartPin.y !== clickedPos.y) {
+                        const newWire = createOrthogonalWire(app.wireStartPin, clickedPos);
+                        app.wires.push(newWire);
+                        app.selectedId = newWire.id;
+                        pushHistory();
+                        setStatus('Đã nối dây vuông góc.');
+                    }
+                    app.wireStartPin = null;
+                }
+                renderCanvas();
+                return;
+            }
+
+            if (compEl) {
+                const compId = compEl.getAttribute('data-comp-id');
+                const comp = app.components.find(c => c.id === compId);
+                app.selectedId = compId;
+
+                const now = Date.now();
+                if (lastTapCompId === compId && now - lastTapTime < 350) {
+                    openEditModal();
+                    lastTapTime = 0;
+                    return;
+                }
+                lastTapTime = now;
+                lastTapCompId = compId;
+
+                pointerState = {
+                    mode: 'dragComp',
+                    comp,
+                    startClientX: e.clientX,
+                    startClientY: e.clientY,
+                    origX: comp.x,
+                    origY: comp.y,
+                    moved: false
+                };
+                renderCanvas();
+                return;
+            }
+
+            if (wireEl) {
+                app.selectedId = wireEl.getAttribute('data-wire-id');
+                renderCanvas();
+                setStatus('Đã chọn đoạn dây dẫn. Bấm thùng rác ở trên để xóa nếu cần.');
+                return;
+            }
+
+            app.selectedId = null;
+            renderCanvas();
+            pointerState = {
+                mode: 'pan',
+                startClientX: e.clientX,
+                startClientY: e.clientY,
+                origX: app.panX,
+                origY: app.panY
+            };
+        });
+
+        window.addEventListener('pointermove', (e) => {
+            if (!pointerState.mode) return;
+
+            if (pointerState.mode === 'dragComp' && pointerState.comp) {
+                const dxScreen = e.clientX - pointerState.startClientX;
+                const dyScreen = e.clientY - pointerState.startClientY;
+                if (Math.abs(dxScreen) > 4 || Math.abs(dyScreen) > 4) pointerState.moved = true;
+
+                const svg = document.getElementById('cad-svg');
+                const rect = svg.getBoundingClientRect();
+                const ratio = 960 / rect.width;
+
+                const nx = snap(pointerState.origX + dxScreen * ratio);
+                const ny = snap(pointerState.origY + dyScreen * ratio);
+                pointerState.comp.x = Math.max(40, Math.min(920, nx));
+                pointerState.comp.y = Math.max(40, Math.min(680, ny));
+                renderCanvas();
+            } else if (pointerState.mode === 'pan') {
+                app.panX = pointerState.origX + (e.clientX - pointerState.startClientX);
+                app.panY = pointerState.origY + (e.clientY - pointerState.startClientY);
+                applyTransform();
+            }
+        });
+
+        window.addEventListener('pointerup', () => {
+            if (pointerState.mode === 'dragComp' && pointerState.moved) pushHistory();
+            pointerState.mode = null;
+        });
+
+        function applyTransform() {
+            const layer = document.getElementById('canvas-transform-layer');
+            layer.style.transform = `translate(${app.panX}px, ${app.panY}px) scale(${app.scale})`;
+        }
+
+        function zoomCanvas(delta) {
+            app.scale = Math.max(0.45, Math.min(2.2, +(app.scale + delta).toFixed(2)));
+            applyTransform();
+        }
+
+        function resetView() {
+            const vp = document.getElementById('canvas-viewport');
+            const fitScale = Math.min(vp.clientWidth / 960, vp.clientHeight / 720, 1.15);
+            app.scale = Math.max(0.45, +fitScale.toFixed(2));
+            app.panX = Math.max(0, (vp.clientWidth - 960 * app.scale) / 2);
+            app.panY = 8;
+            applyTransform();
+        }
+
+        /* ============================================================================
+           8. ĐIỀU KHIỂN MÔ PHỎNG & UI THANH CÔNG CỤ
+           ============================================================================ */
+        function toggleSimulation() {
+            app.simulating = !app.simulating;
+            app.selectedId = null;
+            app.wireStartPin = null;
+
+            const btn = document.getElementById('btn-sim-toggle');
+            const badge = document.getElementById('mode-badge');
+            const dock = document.getElementById('bottom-dock');
+            const speedCtrl = document.getElementById('speed-controls');
+            const simBar = document.getElementById('sim-floating-bar');
+
+            if (app.simulating) {
+                btn.className = 'sim-toggle-btn sim-btn-stop';
+                document.getElementById('icon-play').classList.add('hidden');
+                document.getElementById('icon-stop').classList.remove('hidden');
+                document.getElementById('label-sim-btn').textContent = 'Dừng';
+
+                badge.textContent = 'RUN';
+                badge.className = 'badge badge-run';
+
+                dock.classList.add('hidden');
+                speedCtrl.classList.add('visible');
+                simBar.classList.add('visible');
+
+                app.timers = {};
+                app.energizedLoads.clear();
+                app.components.forEach(c => { c.pressed = false; });
+                setStatus('Đang chạy mô phỏng! Chạm nút -START hoặc CB trên bản vẽ để điều khiển.');
+            } else {
+                btn.className = 'sim-toggle-btn sim-btn-play';
+                document.getElementById('icon-play').classList.remove('hidden');
+                document.getElementById('icon-stop').classList.add('hidden');
+                document.getElementById('label-sim-btn').textContent = 'Chạy';
+
+                badge.textContent = 'EDIT';
+                badge.className = 'badge badge-edit';
+
+                dock.classList.remove('hidden');
+                speedCtrl.classList.remove('visible');
+                simBar.classList.remove('visible');
+
+                app.timers = {};
+                app.energizedLoads.clear();
+                app.hotWires.clear();
+                app.neutralWires.clear();
+                setStatus('Đã dừng mô phỏng. Chạm linh kiện để chỉnh sửa.');
+            }
+            renderCanvas();
+        }
+
+        function setSimSpeed(mult) {
+            app.simSpeed = mult;
+            [1, 5].forEach(s => {
+                document.getElementById(`spd-${s}`).classList.toggle('active', s === mult);
+            });
+        }
+
+        function togglePushLatchMode() {
+            app.pushLatchMode = !app.pushLatchMode;
+            const btn = document.getElementById('btn-latch-mode');
+            btn.textContent = app.pushLatchMode ? 'Chạm giữ trạng thái (Toggle)' : 'Nhấn nhả tự động (Xung 0.4s)';
+            btn.style.backgroundColor = app.pushLatchMode ? '#d97706' : '#0284c7';
+        }
+
+        function switchTab(tabName) {
+            app.activeTab = tabName;
+            ['tools', 'power', 'contacts', 'loads'].forEach(t => {
+                document.getElementById(`tab-${t}`).classList.toggle('active', t === tabName);
+            });
+            renderDock();
+        }
+
+        function selectTool(tool) {
+            app.activeTool = tool;
+            app.wireStartPin = null;
+            renderDock();
+            renderCanvas();
+            if (tool === 'wire') {
+                setStatus('Công cụ Đi dây: Chạm vào chấm tròn xanh thứ 1 rồi chạm điểm thứ 2.');
+            } else {
+                setStatus('Công cụ Chọn/Di chuyển: Kéo linh kiện hoặc chạm đúp để sửa thông số.');
+            }
+        }
+
+        function renderDock() {
+            const container = document.getElementById('dock-items');
+            if (app.activeTab === 'tools') {
+                container.innerHTML = `
+                    <button onclick="selectTool('select')" class="tool-chip ${app.activeTool === 'select' ? 'active' : ''}">
+                        <span>👆 Chọn / Kéo</span>
+                    </button>
+                    <button onclick="selectTool('wire')" class="tool-chip ${app.activeTool === 'wire' ? 'active' : ''}">
+                        <span>🔌 Đi dây tự động</span>
+                    </button>
+                    <button onclick="rotateSelected()" class="tool-chip" style="color:#fcd34d;">
+                        <span>🔄 Xoay 90°</span>
+                    </button>
+                `;
+                return;
+            }
+
+            const items = Object.entries(COMPONENT_DEFS).filter(([_, def]) => def.tab === app.activeTab);
+            container.innerHTML = items.map(([type, def]) => `
+                <button onclick="addComponent('${type}')" class="comp-chip">
+                    <span class="comp-chip-tag">${def.defaultTag}</span>
+                    <span class="comp-chip-name">${def.name}</span>
+                </button>
+            `).join('');
+        }
+
+        function setStatus(html) {
+            document.getElementById('status-text').innerHTML = html;
+        }
+
+        function toggleModal(id, show) {
+            const el = document.getElementById(id);
+            if (show) {
+                el.classList.add('open');
+                if (id === 'modal-storage') renderSavedList();
+            } else {
+                el.classList.remove('open');
+            }
+        }
+
+        /* ============================================================================
+           9. SỬA THUỘC TÍNH LINH KIỆN & QUẢN LÝ LƯU TRỮ
+           ============================================================================ */
+        function openEditModal() {
+            const comp = app.components.find(c => c.id === app.selectedId);
+            if (!comp) return;
+            const def = COMPONENT_DEFS[comp.type];
+
+            document.getElementById('edit-tag').value = comp.tag;
+            const timerGrp = document.getElementById('edit-timer-group');
+            const colorGrp = document.getElementById('edit-color-group');
+
+            if (def.isTimer) {
+                timerGrp.classList.remove('hidden');
+                document.getElementById('edit-delay').value = comp.delay || 10.0;
+            } else {
+                timerGrp.classList.add('hidden');
+            }
+
+            if (def.isLamp) {
+                colorGrp.classList.remove('hidden');
+                selectLampColor(comp.color || 'green');
+            } else {
+                colorGrp.classList.add('hidden');
+            }
+
+            toggleModal('modal-edit', true);
+        }
+
+        function selectLampColor(col) {
+            editColorTemp = col;
+            ['green', 'yellow', 'red'].forEach(c => {
+                document.getElementById(`col-${c}`).classList.toggle('selected', c === col);
+            });
+        }
+
+        function saveComponentProps() {
+            const comp = app.components.find(c => c.id === app.selectedId);
+            if (!comp) return;
+            const def = COMPONENT_DEFS[comp.type];
+
+            const newTag = document.getElementById('edit-tag').value.trim();
+            if (newTag) comp.tag = newTag;
+
+            if (def.isTimer) {
+                const d = parseFloat(document.getElementById('edit-delay').value);
+                if (!isNaN(d) && d > 0) comp.delay = d;
+            }
+            if (def.isLamp) comp.color = editColorTemp;
+
+            pushHistory();
+            toggleModal('modal-edit', false);
+            renderCanvas();
+            setStatus(`Đã cập nhật thông số cho ${comp.tag}.`);
+        }
+
+        const STORAGE_KEY = 'cadesimu_mobile_projects_v1';
+
+        function getSavedProjects() {
+            try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); }
+            catch { return {}; }
+        }
+
+        function saveToLocal() {
+            const nameInput = document.getElementById('save-name-input');
+            const name = nameInput.value.trim() || app.title || 'Ban_Ve_Moi';
+            app.title = name;
+            document.getElementById('project-title').textContent = name;
+
+            const all = getSavedProjects();
+            all[name] = {
+                title: name,
+                updatedAt: new Date().toLocaleString('vi-VN'),
+                components: app.components,
+                wires: app.wires
+            };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+            renderSavedList();
+            setStatus(`Đã lưu bản vẽ "${name}" vào bộ nhớ máy.`);
+        }
+
+        function loadFromLocal(name) {
+            const all = getSavedProjects();
+            const proj = all[name];
+            if (!proj) return;
+            app.title = proj.title;
+            app.components = proj.components;
+            app.wires = proj.wires;
+            app.selectedId = null;
+            document.getElementById('project-title').textContent = app.title;
+            pushHistory();
+            toggleModal('modal-storage', false);
+            renderCanvas();
+            setStatus(`Đã mở bản vẽ "${name}".`);
+        }
+
+        function deleteFromLocal(name) {
+            const all = getSavedProjects();
+            delete all[name];
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+            renderSavedList();
+        }
+
+        function renderSavedList() {
+            const listEl = document.getElementById('saved-list');
+            document.getElementById('save-name-input').value = app.title;
+            const all = getSavedProjects();
+            const keys = Object.keys(all);
+            if (keys.length === 0) {
+                listEl.innerHTML = `<div style="color:#64748b;text-align:center;padding:12px;">Chưa có bản vẽ nào được lưu.</div>`;
+                return;
+            }
+            listEl.innerHTML = keys.map(k => `
+                <div style="display:flex;align-items:center;justify-content:space-between;background:#0f172a;padding:8px 10px;border-radius:8px;border:1px solid #1e293b;">
+                    <div style="overflow:hidden;padding-right:8px;">
+                        <div style="font-weight:700;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${k}</div>
+                        <div style="font-size:10px;color:#64748b;">${all[k].updatedAt || ''}</div>
+                    </div>
+                    <div style="display:flex;gap:6px;flex-shrink:0;">
+                        <button onclick="loadFromLocal('${k.replace(/'/g, "\\'")}')" style="padding:4px 10px;border-radius:6px;border:none;background:#0284c7;color:#fff;font-weight:600;cursor:pointer;">Mở</button>
+                        <button onclick="deleteFromLocal('${k.replace(/'/g, "\\'")}')" style="padding:4px 8px;border-radius:6px;border:none;background:rgba(225,29,72,0.25);color:#fda4af;cursor:pointer;">Xóa</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function newBlankCircuit() {
+            app.title = 'Bản vẽ mới';
+            app.components = [];
+            app.wires = [];
+            app.selectedId = null;
+            document.getElementById('project-title').textContent = app.title;
+            pushHistory();
+            toggleModal('modal-storage', false);
+            renderCanvas();
+            setStatus('Đã tạo bản vẽ trống mới.');
+        }
+
+        function exportJSON() {
+            const dataStr = JSON.stringify({
+                title: app.title,
+                components: app.components,
+                wires: app.wires
+            }, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${app.title.replace(/\s+/g, '_')}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importJSON(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const data = JSON.parse(ev.target.result);
+                    if (Array.isArray(data.components) && Array.isArray(data.wires)) {
+                        app.title = data.title || file.name.replace('.json', '');
+                        app.components = data.components;
+                        app.wires = data.wires;
+                        app.selectedId = null;
+                        document.getElementById('project-title').textContent = app.title;
+                        pushHistory();
+                        toggleModal('modal-storage', false);
+                        renderCanvas();
+                        setStatus(`Đã nhập bản vẽ "${app.title}" thành công.`);
+                    }
+                } catch {
+                    setStatus('Lỗi: File JSON không hợp lệ.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        /* ============================================================================
+           10. BỘ MẪU MẠCH CÔNG NGHIỆP DỰNG SẴN (PRESETS)
+           ============================================================================ */
+        function loadPreset(presetName) {
+            if (app.simulating) toggleSimulation();
+            app.selectedId = null;
+
+            if (presetName === 'traffic') {
+                app.title = 'Mạch Tuần Tự 3 Đèn (10s)';
+                app.components = [
+                    { id: 'c_l1', type: 'L1', x: 80, y: 60, rot: 0, tag: 'L1' },
+                    { id: 'c_n', type: 'N', x: 80, y: 580, rot: 0, tag: 'N' },
+
+                    { id: 'c_stop', type: 'PB_NC', x: 160, y: 140, rot: 0, tag: '-STOP' },
+                    { id: 'c_start', type: 'PB_NO', x: 160, y: 220, rot: 0, tag: '-START' },
+                    { id: 'c_k1_latch', type: 'CONT_NO', x: 240, y: 220, rot: 0, tag: '-K1' },
+                    { id: 'c_t3_nc1', type: 'TON_NC', x: 160, y: 320, rot: 0, tag: '-T3' },
+                    { id: 'c_k1', type: 'COIL', x: 160, y: 460, rot: 0, tag: '-K1' },
+                    { id: 'c_t1', type: 'TON', x: 260, y: 460, rot: 0, tag: '-T1', delay: 10 },
+
+                    { id: 'c_t1_no1', type: 'TON_NO', x: 380, y: 320, rot: 0, tag: '-T1' },
+                    { id: 'c_t2', type: 'TON', x: 380, y: 460, rot: 0, tag: '-T2', delay: 10 },
+
+                    { id: 'c_t2_no1', type: 'TON_NO', x: 500, y: 320, rot: 0, tag: '-T2' },
+                    { id: 'c_t3', type: 'TON', x: 500, y: 460, rot: 0, tag: '-T3', delay: 10 },
+
+                    { id: 'c_k1_h1', type: 'CONT_NO', x: 620, y: 220, rot: 0, tag: '-K1' },
+                    { id: 'c_t1_nc', type: 'TON_NC', x: 620, y: 320, rot: 0, tag: '-T1' },
+                    { id: 'c_h1', type: 'LAMP', x: 620, y: 460, rot: 0, tag: '-H1', color: 'green' },
+
+                    { id: 'c_t1_no2', type: 'TON_NO', x: 740, y: 220, rot: 0, tag: '-T1' },
+                    { id: 'c_t2_nc', type: 'TON_NC', x: 740, y: 320, rot: 0, tag: '-T2' },
+                    { id: 'c_h2', type: 'LAMP', x: 740, y: 460, rot: 0, tag: '-H2', color: 'yellow' },
+
+                    { id: 'c_t2_no2', type: 'TON_NO', x: 860, y: 220, rot: 0, tag: '-T2' },
+                    { id: 'c_t3_nc2', type: 'TON_NC', x: 860, y: 320, rot: 0, tag: '-T3' },
+                    { id: 'c_h3', type: 'LAMP', x: 860, y: 460, rot: 0, tag: '-H3', color: 'red' }
+                ];
+
+                app.wires = [
+                    { id: 'w_top', points: [{ x: 80, y: 80 }, { x: 860, y: 80 }] },
+                    { id: 'w_bot', points: [{ x: 80, y: 560 }, { x: 860, y: 560 }] },
+
+                    { id: 'w1_1', points: [{ x: 160, y: 80 }, { x: 160, y: 120 }] },
+                    { id: 'w1_2', points: [{ x: 160, y: 160 }, { x: 160, y: 200 }] },
+                    { id: 'w1_3', points: [{ x: 160, y: 180 }, { x: 240, y: 180 }, { x: 240, y: 200 }] },
+                    { id: 'w1_4', points: [{ x: 160, y: 240 }, { x: 160, y: 300 }] },
+                    { id: 'w1_5', points: [{ x: 240, y: 240 }, { x: 240, y: 260 }, { x: 160, y: 260 }] },
+                    { id: 'w1_6', points: [{ x: 160, y: 280 }, { x: 260, y: 280 }, { x: 260, y: 300 }] },
+                    { id: 'w1_7', points: [{ x: 160, y: 340 }, { x: 160, y: 380 }, { x: 260, y: 380 }, { x: 260, y: 440 }] },
+                    { id: 'w1_8', points: [{ x: 160, y: 280 }, { x: 120, y: 280 }, { x: 120, y: 400 }, { x: 160, y: 400 }, { x: 160, y: 440 }] },
+                    { id: 'w1_9', points: [{ x: 160, y: 480 }, { x: 160, y: 560 }] },
+                    { id: 'w1_10', points: [{ x: 260, y: 480 }, { x: 260, y: 560 }] },
+
+                    { id: 'w2_1', points: [{ x: 380, y: 80 }, { x: 380, y: 300 }] },
+                    { id: 'w2_2', points: [{ x: 380, y: 340 }, { x: 380, y: 440 }] },
+                    { id: 'w2_3', points: [{ x: 380, y: 480 }, { x: 380, y: 560 }] },
+
+                    { id: 'w3_1', points: [{ x: 500, y: 80 }, { x: 500, y: 300 }] },
+                    { id: 'w3_2', points: [{ x: 500, y: 340 }, { x: 500, y: 440 }] },
+                    { id: 'w3_3', points: [{ x: 500, y: 480 }, { x: 500, y: 560 }] },
+
+                    { id: 'w4_1', points: [{ x: 620, y: 80 }, { x: 620, y: 200 }] },
+                    { id: 'w4_2', points: [{ x: 620, y: 240 }, { x: 620, y: 300 }] },
+                    { id: 'w4_3', points: [{ x: 620, y: 340 }, { x: 620, y: 440 }] },
+                    { id: 'w4_4', points: [{ x: 620, y: 480 }, { x: 620, y: 560 }] },
+
+                    { id: 'w5_1', points: [{ x: 740, y: 80 }, { x: 740, y: 200 }] },
+                    { id: 'w5_2', points: [{ x: 740, y: 240 }, { x: 740, y: 300 }] },
+                    { id: 'w5_3', points: [{ x: 740, y: 340 }, { x: 740, y: 440 }] },
+                    { id: 'w5_4', points: [{ x: 740, y: 480 }, { x: 740, y: 560 }] },
+
+                    { id: 'w6_1', points: [{ x: 860, y: 80 }, { x: 860, y: 200 }] },
+                    { id: 'w6_2', points: [{ x: 860, y: 240 }, { x: 860, y: 300 }] },
+                    { id: 'w6_3', points: [{ x: 860, y: 340 }, { x: 860, y: 440 }] },
+                    { id: 'w6_4', points: [{ x: 860, y: 480 }, { x: 860, y: 560 }] }
+                ];
+            } else if (presetName === 'dol') {
+                app.title = 'Khởi Động Tự Giữ Động Cơ 3~';
+                app.components = [
+                    { id: 'd_src3', type: 'L3_SRC', x: 180, y: 60, rot: 0, tag: '3~' },
+                    { id: 'd_cb3', type: 'CB3', x: 180, y: 140, rot: 0, tag: '-Q0', closed: true },
+                    { id: 'd_k1_3p', type: 'CONT_3P', x: 180, y: 260, rot: 0, tag: '-K1' },
+                    { id: 'd_fr', type: 'FR', x: 180, y: 360, rot: 0, tag: '-F1', closed: true },
+                    { id: 'd_m1', type: 'MOTOR3', x: 180, y: 480, rot: 0, tag: '-M1' },
+
+                    { id: 'd_l1', type: 'L1', x: 420, y: 60, rot: 0, tag: 'L1' },
+                    { id: 'd_n', type: 'N', x: 420, y: 560, rot: 0, tag: 'N' },
+                    { id: 'd_cb1', type: 'CB1', x: 500, y: 140, rot: 0, tag: '-Q1', closed: true },
+                    { id: 'd_stop', type: 'PB_NC', x: 500, y: 220, rot: 0, tag: '-STOP' },
+                    { id: 'd_start', type: 'PB_NO', x: 500, y: 300, rot: 0, tag: '-START' },
+                    { id: 'd_k1_no', type: 'CONT_NO', x: 580, y: 300, rot: 0, tag: '-K1' },
+                    { id: 'd_k1_coil', type: 'COIL', x: 500, y: 440, rot: 0, tag: '-K1' },
+                    { id: 'd_h_run', type: 'LAMP', x: 680, y: 440, rot: 0, tag: '-H1', color: 'green' }
+                ];
+                app.wires = [
+                    { id: 'dw1', points: [{ x: 160, y: 80 }, { x: 160, y: 120 }] },
+                    { id: 'dw2', points: [{ x: 180, y: 80 }, { x: 180, y: 120 }] },
+                    { id: 'dw3', points: [{ x: 200, y: 80 }, { x: 200, y: 120 }] },
+                    { id: 'dw4', points: [{ x: 160, y: 160 }, { x: 160, y: 240 }] },
+                    { id: 'dw5', points: [{ x: 180, y: 160 }, { x: 180, y: 240 }] },
+                    { id: 'dw6', points: [{ x: 200, y: 160 }, { x: 200, y: 240 }] },
+                    { id: 'dw7', points: [{ x: 160, y: 280 }, { x: 160, y: 340 }] },
+                    { id: 'dw8', points: [{ x: 180, y: 280 }, { x: 180, y: 340 }] },
+                    { id: 'dw9', points: [{ x: 200, y: 280 }, { x: 200, y: 340 }] },
+                    { id: 'dw10', points: [{ x: 160, y: 380 }, { x: 160, y: 460 }] },
+                    { id: 'dw11', points: [{ x: 180, y: 380 }, { x: 180, y: 460 }] },
+                    { id: 'dw12', points: [{ x: 200, y: 380 }, { x: 200, y: 460 }] },
+
+                    { id: 'cw1', points: [{ x: 420, y: 80 }, { x: 500, y: 80 }, { x: 500, y: 120 }] },
+                    { id: 'cw2', points: [{ x: 500, y: 160 }, { x: 500, y: 200 }] },
+                    { id: 'cw3', points: [{ x: 500, y: 240 }, { x: 500, y: 280 }] },
+                    { id: 'cw4', points: [{ x: 500, y: 260 }, { x: 580, y: 260 }, { x: 580, y: 280 }] },
+                    { id: 'cw5', points: [{ x: 500, y: 320 }, { x: 500, y: 420 }] },
+                    { id: 'cw6', points: [{ x: 580, y: 320 }, { x: 580, y: 360 }, { x: 500, y: 360 }] },
+                    { id: 'cw7', points: [{ x: 580, y: 360 }, { x: 680, y: 360 }, { x: 680, y: 420 }] },
+                    { id: 'cw8', points: [{ x: 420, y: 540 }, { x: 680, y: 540 }] },
+                    { id: 'cw9', points: [{ x: 500, y: 460 }, { x: 500, y: 540 }] },
+                    { id: 'cw10', points: [{ x: 680, y: 460 }, { x: 680, y: 540 }] }
+                ];
+            } else if (presetName === 'reverse') {
+                app.title = 'Đảo Chiều Quay Có Khóa Chéo';
+                app.components = [
+                    { id: 'r_src3', type: 'L3_SRC', x: 160, y: 60, rot: 0, tag: '3~' },
+                    { id: 'r_cb3', type: 'CB3', x: 160, y: 140, rot: 0, tag: '-Q0', closed: true },
+                    { id: 'r_k1_3p', type: 'CONT_3P', x: 160, y: 260, rot: 0, tag: '-K1' },
+                    { id: 'r_k2_3p', type: 'CONT_3P', x: 280, y: 260, rot: 0, tag: '-K2' },
+                    { id: 'r_m1', type: 'MOTOR3', x: 160, y: 460, rot: 0, tag: '-M1' },
+
+                    { id: 'r_l1', type: 'L1', x: 420, y: 60, rot: 0, tag: 'L1' },
+                    { id: 'r_n', type: 'N', x: 420, y: 580, rot: 0, tag: 'N' },
+                    { id: 'r_stop', type: 'PB_NC', x: 500, y: 140, rot: 0, tag: '-STOP' },
+
+                    { id: 'r_fwd', type: 'PB_NO', x: 500, y: 240, rot: 0, tag: '-THUAN' },
+                    { id: 'r_k1_no', type: 'CONT_NO', x: 580, y: 240, rot: 0, tag: '-K1' },
+                    { id: 'r_k2_nc', type: 'CONT_NC', x: 500, y: 340, rot: 0, tag: '-K2' },
+                    { id: 'r_k1_coil', type: 'COIL', x: 500, y: 460, rot: 0, tag: '-K1' },
+
+                    { id: 'r_rev', type: 'PB_NO', x: 700, y: 240, rot: 0, tag: '-NGHICH' },
+                    { id: 'r_k2_no', type: 'CONT_NO', x: 780, y: 240, rot: 0, tag: '-K2' },
+                    { id: 'r_k1_nc', type: 'CONT_NC', x: 700, y: 340, rot: 0, tag: '-K1' },
+                    { id: 'r_k2_coil', type: 'COIL', x: 700, y: 460, rot: 0, tag: '-K2' }
+                ];
+                app.wires = [
+                    { id: 'rw1', points: [{ x: 140, y: 80 }, { x: 140, y: 120 }] },
+                    { id: 'rw2', points: [{ x: 160, y: 80 }, { x: 160, y: 120 }] },
+                    { id: 'rw3', points: [{ x: 180, y: 80 }, { x: 180, y: 120 }] },
+                    { id: 'rw4', points: [{ x: 140, y: 160 }, { x: 140, y: 240 }] },
+                    { id: 'rw5', points: [{ x: 160, y: 160 }, { x: 160, y: 240 }] },
+                    { id: 'rw6', points: [{ x: 180, y: 160 }, { x: 180, y: 240 }] },
+                    { id: 'rw7', points: [{ x: 140, y: 280 }, { x: 140, y: 440 }] },
+                    { id: 'rw8', points: [{ x: 160, y: 280 }, { x: 160, y: 440 }] },
+                    { id: 'rw9', points: [{ x: 180, y: 280 }, { x: 180, y: 440 }] },
+
+                    { id: 'rw10', points: [{ x: 140, y: 200 }, { x: 260, y: 200 }, { x: 260, y: 240 }] },
+                    { id: 'rw11', points: [{ x: 160, y: 180 }, { x: 280, y: 180 }, { x: 280, y: 240 }] },
+                    { id: 'rw12', points: [{ x: 180, y: 220 }, { x: 300, y: 220 }, { x: 300, y: 240 }] },
+                    { id: 'rw13', points: [{ x: 260, y: 280 }, { x: 260, y: 380 }, { x: 180, y: 380 }] },
+                    { id: 'rw14', points: [{ x: 280, y: 280 }, { x: 280, y: 360 }, { x: 160, y: 360 }] },
+                    { id: 'rw15', points: [{ x: 300, y: 280 }, { x: 300, y: 400 }, { x: 140, y: 400 }] },
+
+                    { id: 'rcw1', points: [{ x: 420, y: 80 }, { x: 500, y: 80 }, { x: 500, y: 120 }] },
+                    { id: 'rcw2', points: [{ x: 500, y: 160 }, { x: 500, y: 220 }] },
+                    { id: 'rcw3', points: [{ x: 500, y: 180 }, { x: 700, y: 180 }, { x: 700, y: 220 }] },
+                    { id: 'rcw4', points: [{ x: 500, y: 200 }, { x: 580, y: 200 }, { x: 580, y: 220 }] },
+                    { id: 'rcw5', points: [{ x: 700, y: 200 }, { x: 780, y: 200 }, { x: 780, y: 220 }] },
+
+                    { id: 'rcw6', points: [{ x: 500, y: 260 }, { x: 500, y: 320 }] },
+                    { id: 'rcw7', points: [{ x: 580, y: 260 }, { x: 580, y: 280 }, { x: 500, y: 280 }] },
+                    { id: 'rcw8', points: [{ x: 500, y: 360 }, { x: 500, y: 440 }] },
+
+                    { id: 'rcw9', points: [{ x: 700, y: 260 }, { x: 700, y: 320 }] },
+                    { id: 'rcw10', points: [{ x: 780, y: 260 }, { x: 780, y: 280 }, { x: 700, y: 280 }] },
+                    { id: 'rcw11', points: [{ x: 700, y: 360 }, { x: 700, y: 440 }] },
+
+                    { id: 'rcw12', points: [{ x: 420, y: 560 }, { x: 700, y: 560 }] },
+                    { id: 'rcw13', points: [{ x: 500, y: 480 }, { x: 500, y: 560 }] },
+                    { id: 'rcw14', points: [{ x: 700, y: 480 }, { x: 700, y: 560 }] }
+                ];
+            }
+
+            document.getElementById('project-title').textContent = app.title;
+            pushHistory();
+            toggleModal('modal-presets', false);
+            resetView();
+            renderCanvas();
+            setStatus(`Đã tải mẫu "${app.title}". Bấm <b>Chạy (▶)</b> ở góc trên để mô phỏng.`);
+        }
+
+        /* ============================================================================
+           11. VÒNG LẶP THỜI GIAN THỰC & KHỞI TẠO
+           ============================================================================ */
+        function mainLoop(now) {
+            const dt = Math.min((now - lastFrameTime) / 1000, 0.1) * app.simSpeed;
+            lastFrameTime = now;
+
+            if (app.simulating) {
+                solveElectricalCircuit(dt);
+                renderCanvas();
+            }
+            requestAnimationFrame(mainLoop);
+        }
+
+        window.onload = () => {
+            initOfflinePWA();
+            renderDock();
+            loadPreset('traffic');
+            lastFrameTime = performance.now();
+            requestAnimationFrame(mainLoop);
+        };
+    </script>
+</body>
+</html>
